@@ -1,14 +1,18 @@
 package codes.abdullah.gdx.sprites;
 
+import java.lang.Thread.State;
+
 import com.badlogic.gdx.physics.box2d.Contact;
 import com.badlogic.gdx.physics.box2d.ContactImpulse;
 import com.badlogic.gdx.physics.box2d.ContactListener;
 import com.badlogic.gdx.physics.box2d.Fixture;
 import com.badlogic.gdx.physics.box2d.Manifold;
 
+import codes.abdullah.gdx.UIInteractiveCharacter;
 import codes.abdullah.gdx.UIInteractiveObject;
+import codes.abdullah.gdx.UIInteractiveCharacterStateMarker.StateEnum;
 
-public class MarioContactListener implements ContactListener {
+public class WorldContactListener implements ContactListener {
 
 	private boolean handleNext = true;
 	private UIInteractiveObject uii;
@@ -16,15 +20,21 @@ public class MarioContactListener implements ContactListener {
 
 	@Override
 	public void beginContact(Contact contact) {
-		if (!handleNext)
-			return;
-		handleNext = false;
+		Fixture fa = contact.getFixtureA();
+		Fixture fb = contact.getFixtureB();
+		Object a = fa.getUserData();
+		Object b = fb.getUserData();
 
-		set(contact);
-		if (uii != null) {
-			uii.onInteract(mario);
+		int cbits = fa.getFilterData().categoryBits | fa.getFilterData().categoryBits;
+		System.out.println(Integer.toBinaryString(cbits));
+		switch (cbits) {
+		case UIInteractiveObject.BIT_MARIO | UIInteractiveObject.BIT_COIN:
+			System.out.println("conin hit");
+			break;
+
+		default:
+			break;
 		}
-
 	}
 
 	@Override
@@ -41,31 +51,6 @@ public class MarioContactListener implements ContactListener {
 
 	@Override
 	public void postSolve(Contact contact, ContactImpulse impulse) {
-
-	}
-
-	private void set(Contact contact) {
-		Fixture a = contact.getFixtureA();
-		Fixture b = contact.getFixtureB();
-		Object ao = a.getUserData();
-		Object bo = b.getUserData();
-
-		Fixture head = null;
-		Fixture other = null;
-		if (ao != null && ao instanceof Mario) {
-			head = a;
-			other = b;
-		} else if (bo != null && bo instanceof Mario) {
-			head = b;
-			other = a;
-		}
-
-		if (head != null)
-			mario = (Mario) head.getUserData();
-
-		if (head != null && (other.getUserData() instanceof UIInteractiveObject)) {
-			uii = (UIInteractiveObject) other.getUserData();
-		}
 
 	}
 

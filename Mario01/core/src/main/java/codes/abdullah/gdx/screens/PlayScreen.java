@@ -40,7 +40,7 @@ import codes.abdullah.gdx.sprites.Ground;
 import codes.abdullah.gdx.sprites.AbstractInteractiveObject;
 import codes.abdullah.gdx.sprites.Mario;
 import codes.abdullah.gdx.sprites.Pipe;
-import codes.abdullah.gdx.sprites.MarioContactListener;
+import codes.abdullah.gdx.sprites.WorldContactListener;
 
 public class PlayScreen implements Screen {
 
@@ -73,11 +73,11 @@ public class PlayScreen implements Screen {
 		map.centerCameraY();
 
 		this.world = new World(new Vector2(0, -9.81f), true);
-		this.world.setContactListener(new MarioContactListener());
+		this.world.setContactListener(new WorldContactListener());
 		this.mario = new Mario(this);
 		
-//		Goomba g = new Goomba(this);		
-//		enemies.add(g);
+		Goomba g = new Goomba(this);		
+		enemies.add(g);
 
 		this.b2dr = new Box2DDebugRenderer();
 
@@ -99,7 +99,7 @@ public class PlayScreen implements Screen {
 			this.assetManager.load(m, Sound.class);
 		}
 		this.assetManager.finishLoading();
-		this.assetManager.get(Utils.MUSIC_OVERWORLD, Music.class).play();
+//		this.assetManager.get(Utils.MUSIC_OVERWORLD, Music.class).play();
 
 	}
 
@@ -218,7 +218,7 @@ public class PlayScreen implements Screen {
 		mario.draw(main.batch);
 		
 		for (UIInteractiveCharacter e : enemies) {
-			e.draw(main.batch);
+//			e.draw(main.batch);
 		}
 		
 		

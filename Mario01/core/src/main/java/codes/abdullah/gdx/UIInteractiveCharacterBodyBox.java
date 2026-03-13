@@ -2,7 +2,6 @@ package codes.abdullah.gdx;
 
 import static codes.abdullah.gdx.Utils.ppm;
 
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
@@ -11,7 +10,9 @@ import com.badlogic.gdx.physics.box2d.BodyDef;
 import com.badlogic.gdx.physics.box2d.BodyDef.BodyType;
 import com.badlogic.gdx.physics.box2d.CircleShape;
 import com.badlogic.gdx.physics.box2d.EdgeShape;
+import com.badlogic.gdx.physics.box2d.Fixture;
 import com.badlogic.gdx.physics.box2d.FixtureDef;
+import com.badlogic.gdx.physics.box2d.PolygonShape;
 import com.badlogic.gdx.utils.Array;
 
 public class UIInteractiveCharacterBodyBox {
@@ -44,21 +45,33 @@ public class UIInteractiveCharacterBodyBox {
 		runAnimation = new Animation<TextureRegion>(0.1f, getFramesByAtlasCoordinates(owner.getRunAtlasCoordinates()));
 		jumpAnimation = new Animation<TextureRegion>(0.1f,
 				getFramesByAtlasCoordinates(owner.getJumpAtlasCoordinates()));
-		System.out.println("------>");
 		breakingAnimation = new Animation<TextureRegion>(0.1f,
 				getFramesByAtlasCoordinates(owner.getBreakingAtlasCoordinates()));
 		standAnimation = new Animation<TextureRegion>(0.1f,
 				getFramesByAtlasCoordinates(owner.getStandAtlasCoordinates()));
 
-		EdgeShape head = new EdgeShape();
-		head.set(new Vector2(ppm(-2), ppm(10)), new Vector2(ppm(2), ppm(10)));
-
+		
+		// ================
+		PolygonShape head = new PolygonShape();
+		Vector2[] vertices = new Vector2[4];
+		vertices[0] = ppm(new Vector2(-5, 10));
+		vertices[1] = ppm(new Vector2(5, 10));
+		vertices[2] = ppm(new Vector2(-5, 8));
+		vertices[3] = ppm(new Vector2(5, 8));
+		head.set(vertices);
+		
+//		EdgeShape head = new EdgeShape();
+//		head.set(ppm(new Vector2(-2, 10)), ppm(new Vector2(2, 10)));
+//
 		FixtureDef headfdef = new FixtureDef();
 		headfdef.shape = head;
-		headfdef.isSensor = true;
-
+		headfdef.restitution = 0.5f;
+//		headfdef.isSensor = true;
+//		headfdef.isSensor = true;
+//
+		Fixture fixture = body.createFixture(headfdef);
+		fixture.setUserData(owner);
 		// ================
-		body.createFixture(headfdef).setUserData(owner);
 
 	}
 
@@ -72,7 +85,7 @@ public class UIInteractiveCharacterBodyBox {
 		int height = atlasCoordinates.getHeight();
 		TextureRegion texture = owner.getPlayScreen().getAtlas().findRegion(atlasCoordinates.getName());
 		for (int i = 0; i < count; i++) {
-			System.out.printf("%d: %dx%d->%d\n", i, width, height, index * width);
+//			System.out.printf("%d: %dx%d->%d\n", i, width, height, index * width);
 			arr.add(new TextureRegion(texture, index * width, 0, width, height));
 			index++;
 		}

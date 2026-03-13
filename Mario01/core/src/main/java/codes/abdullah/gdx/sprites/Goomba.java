@@ -11,7 +11,7 @@ import codes.abdullah.gdx.Utils;
 import codes.abdullah.gdx.screens.PlayScreen;
 
 public class Goomba extends AbstractCharacter {
-	private float xImpulseFactor, xImpulse, xVelocityLimit;
+	private final float xImpulse = 4;
 	private static final Vector2 WORLD_INITIAL_POSITION = new Vector2(50, 300);
 	private static final UIInteractiveCharacterAtlasCoordinates GOOMBA_RUN = new UIInteractiveCharacterAtlasCoordinates(
 			Utils.ATLAS_GOOMBA, 0, 16, 16, 2);
@@ -23,8 +23,7 @@ public class Goomba extends AbstractCharacter {
 	@Override
 	public void render(float delta) {
 		super.render(delta);
-//		xImpulse = 4;
-		moveRight(delta);
+//		moveRight(delta);
 	}
 
 	@Override
@@ -47,9 +46,18 @@ public class Goomba extends AbstractCharacter {
 	public void moveRight(float delta) {
 		getState().setX(StateEnum.RUN_RIGHT);
 		Body b2d = getBodyBox().getBody();
-		if(b2d.getLinearVelocity().x < 0.8)
-		getBodyBox().getBody().applyLinearImpulse(new Vector2(ppm(xImpulse), 0),
-				getBodyBox().getBody().getWorldCenter(), true);
+		if (b2d.getLinearVelocity().x < 0.8)
+			getBodyBox().getBody().applyLinearImpulse(new Vector2(ppm(xImpulse), 0),
+					getBodyBox().getBody().getWorldCenter(), true);
+	}
+
+	@Override
+	public void moveLeft(float delta) {
+		getState().setX(StateEnum.RUN_RIGHT);
+		Body b2d = getBodyBox().getBody();
+		if (b2d.getLinearVelocity().x < 0.8)
+			getBodyBox().getBody().applyLinearImpulse(new Vector2(ppm(-xImpulse), 0),
+					getBodyBox().getBody().getWorldCenter(), true);
 	}
 
 	@Override

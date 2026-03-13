@@ -15,6 +15,8 @@ public interface UIInteractiveCharacter extends UIInteractiveObject {
 	void moveRight(float delta);
 
 	void moveLeft(float delta);
+	
+	
 
 	void stopXVelocity();
 
@@ -37,9 +39,10 @@ public interface UIInteractiveCharacter extends UIInteractiveObject {
 	UIInteractiveCharacterAtlasCoordinates getRunAtlasCoordinates();
 
 	UIInteractiveCharacterAtlasCoordinates getJumpAtlasCoordinates();
-	
+
 	UIInteractiveCharacterAtlasCoordinates getStandAtlasCoordinates();
+
 	UIInteractiveCharacterAtlasCoordinates getBreakingAtlasCoordinates();
-	
+
 	void follow(OrthographicCamera cam);
 }

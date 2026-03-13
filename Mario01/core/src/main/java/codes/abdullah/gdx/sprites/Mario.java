@@ -23,11 +23,11 @@ public class Mario extends AbstractCharacter {
 	private static final UIInteractiveCharacterAtlasCoordinates LITTLE_MARIO_RUN = new UIInteractiveCharacterAtlasCoordinates(
 			Utils.ATLAS_LITTLE_MARIO, 1, 16, 16, 3);
 	private static final UIInteractiveCharacterAtlasCoordinates LITTLE_MARIO_JUMP = new UIInteractiveCharacterAtlasCoordinates(
-			Utils.ATLAS_LITTLE_MARIO, 5, 16, 16, 6);
+			Utils.ATLAS_LITTLE_MARIO, 5, 16, 16, 1);
 	private static final UIInteractiveCharacterAtlasCoordinates LITTLE_MARIO_STAND = new UIInteractiveCharacterAtlasCoordinates(
 			Utils.ATLAS_LITTLE_MARIO, 0, 16, 16, 1);
 	private static final UIInteractiveCharacterAtlasCoordinates LITTLE_MARIO_BREAKING = new UIInteractiveCharacterAtlasCoordinates(
-			Utils.ATLAS_LITTLE_MARIO, 4, 16, 16, 2);
+			Utils.ATLAS_LITTLE_MARIO, 4, 16, 16, 1);
 
 	public Mario(PlayScreen ps) {
 		this(ps, Utils.ATLAS_LITTLE_MARIO);
@@ -37,10 +37,6 @@ public class Mario extends AbstractCharacter {
 		super(ps, textureName);
 	}
 
-	@Override
-	public short getBodyCategoryBits() {
-		return AbstractInteractiveObject.BIT_MARIO;
-	}
 
 	@Override
 	public Vector2 getInitialPosition() {
@@ -48,10 +44,14 @@ public class Mario extends AbstractCharacter {
 	}
 
 	@Override
+	public short getBodyCategoryBits() {
+		return UIInteractiveObject.BIT_MARIO;
+	}
+	@Override
 	public short getBodyMaskBits() {
-		return AbstractInteractiveObject.BIT_GROUND | AbstractInteractiveObject.BIT_COIN
-				| AbstractInteractiveObject.BIT_BRICK | AbstractInteractiveObject.BIT_ENEMY
-				| AbstractInteractiveObject.BIT_OBJECT;
+		return UIInteractiveObject.BIT_GROUND | UIInteractiveObject.BIT_COIN
+				| UIInteractiveObject.BIT_BRICK | UIInteractiveObject.BIT_ENEMY
+				| UIInteractiveObject.BIT_OBJECT;
 	}
 
 	@Override
@@ -82,13 +82,13 @@ public class Mario extends AbstractCharacter {
 		else if (Gdx.input.isKeyPressed(Input.Keys.RIGHT) && Gdx.input.isKeyPressed(Input.Keys.LEFT))
 			return;
 
-		xImpulseFactor = Gdx.input.isKeyPressed(Input.Keys.CONTROL_RIGHT) ? 1.5f : 1;
+		xImpulseFactor = Gdx.input.isKeyPressed(Input.Keys.CONTROL_RIGHT) || Gdx.input.isKeyPressed(Input.Keys.CONTROL_LEFT) ? 1.5f : 1;
 		xVelocityLimit = 2 * xImpulseFactor;
 		xImpulse = 10 * xImpulseFactor;
 		Vector2 world_center = bb.getBody().getWorldCenter();
 
 		if (!state.isJumping() && Gdx.input.isKeyJustPressed(Input.Keys.UP)) {
-			getPlayScreen().getAssetManager().get(Utils.SOUND_JUMP, Sound.class).play();
+//			getPlayScreen().getAssetManager().get(Utils.SOUND_JUMP, Sound.class).play();
 			state.setY(StateEnum.JUMP_ASC);
 			if (!isAllowExceedMap()) {
 				// =====================
@@ -104,11 +104,11 @@ public class Mario extends AbstractCharacter {
 		if ((state.isX(StateEnum.RUN_RIGHT) || state.isX(StateEnum.BREAK)) && Gdx.input.isKeyPressed(Input.Keys.LEFT)
 				&& lv.x >= 0) {
 			state.setX(StateEnum.BREAK);
-			bb.getBody().applyLinearImpulse(new Vector2(ppm(-xImpulse), 0), world_center, true);
+			bb.getBody().applyLinearImpulse(new Vector2(ppm(-xImpulse/2), 0), world_center, true);
 		} else if ((state.isX(StateEnum.RUN_LEFT) || state.isX(StateEnum.BREAK))
 				&& Gdx.input.isKeyPressed(Input.Keys.RIGHT) && lv.x <= 0) {
 			state.setX(StateEnum.BREAK);
-			bb.getBody().applyLinearImpulse(new Vector2(ppm(xImpulse), 0), world_center, true);
+			bb.getBody().applyLinearImpulse(new Vector2(ppm(xImpulse/2), 0), world_center, true);
 		} else if (Gdx.input.isKeyPressed(Input.Keys.RIGHT) && lv.x <= xVelocityLimit) {
 			moveRight(delta);
 		} else if (Gdx.input.isKeyPressed(Input.Keys.LEFT) && lv.x >= -xVelocityLimit) {
