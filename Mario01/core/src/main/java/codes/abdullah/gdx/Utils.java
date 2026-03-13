@@ -8,6 +8,7 @@ import com.badlogic.gdx.maps.objects.RectangleMapObject;
 import com.badlogic.gdx.maps.tiled.TiledMapImageLayer;
 import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.Body;
 import com.badlogic.gdx.physics.box2d.BodyDef;
 import com.badlogic.gdx.physics.box2d.BodyDef.BodyType;
@@ -16,7 +17,7 @@ import com.badlogic.gdx.physics.box2d.PolygonShape;
 import com.badlogic.gdx.physics.box2d.World;
 import com.badlogic.gdx.utils.Array;
 
-import codes.abdullah.gdx.sprites.InteractiveTileObject;
+import codes.abdullah.gdx.sprites.AbstractInteractiveObject;
 
 public class Utils {
 
@@ -35,6 +36,12 @@ public class Utils {
 	public static final String SOUND_BREAK_BLOCK = DIR_SOUND + "break_block.mp3";
 	public static final String[] SOUNDS = { SOUND_JUMP, SOUND_COIN, SOUND_BREAK_BLOCK, SOUND_COIN_BUMP };
 	public static final String[] MUSICS = { MUSIC_OVERWORLD };
+	// ==========================
+	public static final float MARIO_DEF_X = 30;
+	public static final float MARIO_DEF_Y = 300;
+	public static final float GOOMBA_DEF_X = 80;
+	public static final float GOOMBA_DEF_Y = 300;
+	
 
 	/** create static bodies based on map layers */
 	public static void createStaticBodies(World world, MapLayer ml) {
@@ -58,7 +65,7 @@ public class Utils {
 		PolygonShape shape = new PolygonShape();
 		shape.setAsBox(ppm(r.getWidth() / 2), ppm(r.getHeight() / 2));
 		FixtureDef fd = new FixtureDef();
-		fd.filter.categoryBits = InteractiveTileObject.BIT_OBJECT;
+		fd.filter.categoryBits = AbstractInteractiveObject.BIT_OBJECT;
 		fd.shape = shape;
 		// =========
 		Body body = world.createBody(bd);
@@ -76,9 +83,19 @@ public class Utils {
 		return f / 100;
 	}
 
+	
+	public static Vector2 ppm(Vector2 v) {
+		v.x = ppm(v.x);
+		v.y= ppm(v.y);
+		return v;
+	}
+	
+	
 	public static float mpp(float f) {
 		return f * 100;
 	}
+	
+	
 
 //	public static int ppm(int f) {
 //		return f / 100;

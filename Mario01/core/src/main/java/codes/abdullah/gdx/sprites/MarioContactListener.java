@@ -6,12 +6,14 @@ import com.badlogic.gdx.physics.box2d.ContactListener;
 import com.badlogic.gdx.physics.box2d.Fixture;
 import com.badlogic.gdx.physics.box2d.Manifold;
 
-public class WorldContactListener implements ContactListener {
+import codes.abdullah.gdx.UIInteractiveObject;
+
+public class MarioContactListener implements ContactListener {
 
 	private boolean handleNext = true;
-	private InteractiveTileObject ito;
+	private UIInteractiveObject uii;
 	private Mario mario;
-	
+
 	@Override
 	public void beginContact(Contact contact) {
 		if (!handleNext)
@@ -19,8 +21,8 @@ public class WorldContactListener implements ContactListener {
 		handleNext = false;
 
 		set(contact);
-		if (ito != null) {
-			ito.onHeadHit(mario);			
+		if (uii != null) {
+			uii.onInteract(mario);
 		}
 
 	}
@@ -29,18 +31,16 @@ public class WorldContactListener implements ContactListener {
 	public void endContact(Contact contact) {
 		handleNext = true;
 		mario = null;
-		ito = null;
+		uii = null;
 	}
 
 	@Override
 	public void preSolve(Contact contact, Manifold oldManifold) {
-		// TODO Auto-generated method stub
 
 	}
 
 	@Override
 	public void postSolve(Contact contact, ContactImpulse impulse) {
-		// TODO Auto-generated method stub
 
 	}
 
@@ -59,14 +59,14 @@ public class WorldContactListener implements ContactListener {
 			head = b;
 			other = a;
 		}
-		
-		if(head != null)
-		mario = (Mario)head.getUserData();
 
-		if (head != null && (other.getUserData() instanceof InteractiveTileObject)) {
-			ito = (InteractiveTileObject) other.getUserData();			
+		if (head != null)
+			mario = (Mario) head.getUserData();
+
+		if (head != null && (other.getUserData() instanceof UIInteractiveObject)) {
+			uii = (UIInteractiveObject) other.getUserData();
 		}
-		
+
 	}
 
 }

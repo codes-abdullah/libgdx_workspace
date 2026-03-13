@@ -20,11 +20,12 @@ import com.badlogic.gdx.physics.box2d.Filter;
 import com.badlogic.gdx.physics.box2d.Fixture;
 import com.badlogic.gdx.utils.Array;
 
+import codes.abdullah.gdx.UIInteractiveCharacter;
+import codes.abdullah.gdx.UIInteractiveObject;
 import codes.abdullah.gdx.Utils;
 import codes.abdullah.gdx.screens.PlayScreen;
-import codes.abdullah.gdx.sprites.Mario.State;
 
-public abstract class InteractiveTileObject {
+public abstract class AbstractInteractiveObject implements UIInteractiveObject{
 	public static final short BIT_GROUND = 1;
 	public static final short BIT_MARIO = 2;
 	public static final short BIT_BRICK = 4;
@@ -32,6 +33,8 @@ public abstract class InteractiveTileObject {
 	public static final short BIT_DESTROYED = 16;
 	public static final short BIT_OBJECT = 32;
 	public static final short BIT_ENEMY = 64;
+	
+	
 	public Body body;
 	public Fixture fixture;
 	public MapObject mapObject;
@@ -39,10 +42,9 @@ public abstract class InteractiveTileObject {
 	public Cell cell;
 	public Rectangle rect;
 	public int headContactCount;
-	
 
-	public InteractiveTileObject(PlayScreen ps, MapObject mo, Cell cell) {
-		this.body = Utils.createStaticBody(ps.world, mo);
+	public AbstractInteractiveObject(PlayScreen ps, MapObject mo, Cell cell) {
+		this.body = Utils.createStaticBody(ps.getWorld(), mo);
 		this.playScreen = ps;
 		this.mapObject = mo;
 		Array<Fixture> arr = body.getFixtureList();
@@ -54,11 +56,38 @@ public abstract class InteractiveTileObject {
 	}
 
 
+	@Override
+	public void onInteract(UIInteractiveObject m) {
+		if (isDestroyed())
+			return;
+		if(m instanceof UIInteractiveCharacter) {
+			UIInteractiveCharacter c = (UIInteractiveCharacter)m;
+			c.stopXVelocity();
+		}
+		setCategoryFilter(BIT_DESTROYED);
+		cell.setTile(null);
+		playScreen.queueToDestroy(body);			
+	}
+
+	@Override
+	public boolean isDestroyed() {
+		return (fixture.getFilterData().categoryBits & BIT_DESTROYED) == BIT_DESTROYED;
+	}
+
+	@Override
+	public void setCategoryFilter(short categoryBits) {
+		Filter f = new Filter();
+		f.categoryBits = categoryBits;
+		fixture.setFilterData(f);
+	}
+
+	
+
 	/**
 	 * Singleton method to create all interactive-objects by type and collect them
 	 * in a list
 	 */
-	public static <T extends InteractiveTileObject> List<T> getByClass(PlayScreen ps, TiledMap map, Class<T> cls) {
+	public static <T extends AbstractInteractiveObject> List<T> getByClass(PlayScreen ps, TiledMap map, Class<T> cls) {
 		List<T> l = new ArrayList<>();
 		try {
 			// ===========================
@@ -99,25 +128,4 @@ public abstract class InteractiveTileObject {
 		}
 		return Collections.unmodifiableList(l);
 	}
-
-	public void onHeadHit(Mario m) {
-		if(isDestroyed())
-			return;
-		m.stopXVelocity();
-		setCategoryFilter(BIT_DESTROYED);
-		cell.setTile(null);
-		playScreen.queueToDestroy(body);		
-	}
-	
-	public boolean isDestroyed() {
-		
-			return (fixture.getFilterData().categoryBits & BIT_DESTROYED) == BIT_DESTROYED;
-	}
-
-	public void setCategoryFilter(short categoryBits) {
-		Filter f = new Filter();
-		f.categoryBits = categoryBits;
-		fixture.setFilterData(f);
-	}
-
 }

@@ -4,10 +4,11 @@ import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.maps.MapObject;
 import com.badlogic.gdx.maps.tiled.TiledMapTileLayer.Cell;
 
+import codes.abdullah.gdx.UIInteractiveObject;
 import codes.abdullah.gdx.Utils;
 import codes.abdullah.gdx.screens.PlayScreen;
 
-public class Brick extends InteractiveTileObject {
+public class Brick extends AbstractInteractiveObject {
 
 	public Brick(PlayScreen ps, MapObject mo, Cell cell) {
 		super(ps, mo, cell);
@@ -15,9 +16,9 @@ public class Brick extends InteractiveTileObject {
 	}
 
 	@Override
-	public void onHeadHit(Mario m) {
-		super.onHeadHit(m);
-		playScreen.assetManager.get(Utils.SOUND_BREAK_BLOCK, Sound.class).play();
+	public void onInteract(UIInteractiveObject o) {
+		super.onInteract(o);
+		playScreen.getAssetManager().get(Utils.SOUND_BREAK_BLOCK, Sound.class).play();
 		playScreen.hud.addBrickScore();
 	}
 

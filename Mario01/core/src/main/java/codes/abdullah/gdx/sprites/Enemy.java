@@ -38,11 +38,11 @@ public abstract class Enemy extends Sprite {
 
 		FixtureDef fd = new FixtureDef();
 		fd.shape = shape;
-		fd.filter.categoryBits = InteractiveTileObject.BIT_ENEMY;
-		fd.filter.maskBits = InteractiveTileObject.BIT_GROUND | InteractiveTileObject.BIT_COIN | InteractiveTileObject.BIT_MARIO
-				| InteractiveTileObject.BIT_BRICK | InteractiveTileObject.BIT_ENEMY | InteractiveTileObject.BIT_OBJECT;
+		fd.filter.categoryBits = AbstractInteractiveObject.BIT_ENEMY;
+		fd.filter.maskBits = AbstractInteractiveObject.BIT_GROUND | AbstractInteractiveObject.BIT_COIN | AbstractInteractiveObject.BIT_MARIO
+				| AbstractInteractiveObject.BIT_BRICK | AbstractInteractiveObject.BIT_ENEMY | AbstractInteractiveObject.BIT_OBJECT;
 
-		body = ps.world.createBody(bd);
+		body = ps.getWorld().createBody(bd);
 		body.createFixture(fd);
 
 		EdgeShape head = new EdgeShape();

@@ -13,8 +13,9 @@ import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 
 import codes.abdullah.gdx.MainGDX;
+import codes.abdullah.gdx.UIView;
 
-public class Hud {
+public class Hud implements UIView{
 	public Stage stage;
 	private Viewport viewport;
 	private int worldTimer, score;
@@ -50,20 +51,13 @@ public class Hud {
 		stage.addActor(table);
 	}
 
+	@Override
 	public void dispose() {
 		stage.dispose();
 		
 	}
 
-	public void update(float delta) {
-		timeCount += delta;
-		if(timeCount >= 1) {
-			worldTimer--;
-			lblCountdown.setText(String.format("%03d", worldTimer));
-			timeCount = 0;			
-		}	
-		lblScore.setText(String.format("%06d", score));
-	}
+
 	
 	public void addBrickScore() {
 		this.score += 50;
@@ -71,5 +65,16 @@ public class Hud {
 
 	public void addCoinScore() {
 		this.score += 200;
+	}
+
+	@Override
+	public void render(float delta) {
+		timeCount += delta;
+		if(timeCount >= 1) {
+			worldTimer--;
+			lblCountdown.setText(String.format("%03d", worldTimer));
+			timeCount = 0;			
+		}	
+		lblScore.setText(String.format("%06d", score));
 	}
 }
