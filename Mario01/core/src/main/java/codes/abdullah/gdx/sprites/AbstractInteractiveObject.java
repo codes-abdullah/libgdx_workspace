@@ -25,9 +25,8 @@ import codes.abdullah.gdx.UIInteractiveObject;
 import codes.abdullah.gdx.Utils;
 import codes.abdullah.gdx.screens.PlayScreen;
 
-public abstract class AbstractInteractiveObject implements UIInteractiveObject{
+public abstract class AbstractInteractiveObject implements UIInteractiveObject {
 
-	
 	public Body body;
 	public Fixture fixture;
 	public MapObject mapObject;
@@ -46,35 +45,39 @@ public abstract class AbstractInteractiveObject implements UIInteractiveObject{
 		this.fixture = arr.get(0);
 		this.fixture.setUserData(this);
 		this.cell = cell;
-	}
 
+		Filter f = new Filter();
+		f.categoryBits = getBodyCategoryBits().bits();
+		f.maskBits = getBodyMaskBits().bits();
+		fixture.setFilterData(f);
+
+	}
 
 	@Override
 	public void onInteract(UIInteractiveObject m) {
+		
+	}
+
+	@Override
+	public void destroy() {
 		if (isDestroyed())
 			return;
-		if(m instanceof UIInteractiveCharacter) {
-			UIInteractiveCharacter c = (UIInteractiveCharacter)m;
-			c.stopXVelocity();
-		}
-		setCategoryFilter(BIT_DESTROYED);
+//		if (m instanceof UIInteractiveCharacter) {
+//			UIInteractiveCharacter c = (UIInteractiveCharacter) m;
+//			c.stopXVelocity();
+//		}
+		Filter f = new Filter();
+		f.categoryBits = BodyBit.DESTROYED.bit();
+		fixture.setFilterData(f);
+
 		cell.setTile(null);
-		playScreen.queueToDestroy(body);			
+		playScreen.queueToDestroy(body);
 	}
 
 	@Override
 	public boolean isDestroyed() {
-		return (fixture.getFilterData().categoryBits & BIT_DESTROYED) == BIT_DESTROYED;
+		return BodyBit.DESTROYED.is(fixture.getFilterData().categoryBits);
 	}
-
-	@Override
-	public void setCategoryFilter(short categoryBits) {
-		Filter f = new Filter();
-		f.categoryBits = categoryBits;
-		fixture.setFilterData(f);
-	}
-
-	
 
 	/**
 	 * Singleton method to create all interactive-objects by type and collect them

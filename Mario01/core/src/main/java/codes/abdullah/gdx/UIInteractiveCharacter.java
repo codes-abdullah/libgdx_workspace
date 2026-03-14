@@ -30,9 +30,7 @@ public interface UIInteractiveCharacter extends UIInteractiveObject {
 
 	public UIInteractiveCharacterBodyBox getBodyBox();
 
-	short getBodyCategoryBits();
 
-	short getBodyMaskBits();
 
 	Vector2 getInitialPosition();
 
@@ -41,6 +39,8 @@ public interface UIInteractiveCharacter extends UIInteractiveObject {
 	UIInteractiveCharacterAtlasCoordinates getJumpAtlasCoordinates();
 
 	UIInteractiveCharacterAtlasCoordinates getStandAtlasCoordinates();
+	
+	UIInteractiveCharacterAtlasCoordinates getDestroyAtlasCoordinates();
 
 	UIInteractiveCharacterAtlasCoordinates getBreakingAtlasCoordinates();
 

@@ -12,7 +12,6 @@ public class Brick extends AbstractInteractiveObject {
 
 	public Brick(PlayScreen ps, MapObject mo, Cell cell) {
 		super(ps, mo, cell);
-		setCategoryFilter(BIT_BRICK);
 	}
 
 	@Override
@@ -21,5 +20,11 @@ public class Brick extends AbstractInteractiveObject {
 		playScreen.getAssetManager().get(Utils.SOUND_BREAK_BLOCK, Sound.class).play();
 		playScreen.hud.addBrickScore();
 	}
+	
+	@Override
+	public BodyBits getBodyCategoryBits() {
+		return BodyBits.of(BodyBit.BRICK);
+	}
+	
 
 }

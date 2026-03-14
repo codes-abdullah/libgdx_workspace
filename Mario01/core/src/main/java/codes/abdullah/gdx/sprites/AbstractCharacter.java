@@ -16,6 +16,7 @@ import codes.abdullah.gdx.screens.PlayScreen;
 
 public abstract class AbstractCharacter extends Sprite implements UIInteractiveCharacter {
 
+	private final Vector2 initialPosition;
 	private UIInteractiveCharacterStateMarker state;
 	private UIInteractiveCharacterBodyBox bb;
 	private PlayScreen ps;
@@ -23,9 +24,10 @@ public abstract class AbstractCharacter extends Sprite implements UIInteractiveC
 	/** if true, mario will go far beyond the map */
 	private static final boolean ALLOW_EXCEED_MAP = false;
 
-	public AbstractCharacter(PlayScreen ps, String textureName) {
+	public AbstractCharacter(PlayScreen ps, String textureName, Vector2 initialPosition) {
 		super(ps.getAtlas().findRegion(textureName));
 		this.ps = ps;
+		this.initialPosition = new Vector2(initialPosition);
 		state = new UIInteractiveCharacterStateMarker();
 		state.setX(StateEnum.STAND);
 		state.setY(StateEnum.STAND);
@@ -36,20 +38,20 @@ public abstract class AbstractCharacter extends Sprite implements UIInteractiveC
 		setRegion(bb.getFrame(0));
 	}
 
-	
+	@Override
+	public Vector2 getInitialPosition() {
+		return initialPosition;
+	}
 
-	
-	
 	@Override
 	public void render(float delta) {
 		UIInteractiveCharacterBodyBox bb = getBodyBox();
 		UIInteractiveCharacterStateMarker state = getState();
 		Vector2 pos = bb.getBody().getPosition();
 		Vector2 lv = bb.getBody().getLinearVelocity();
-				
+
 		setPosition(pos.x - getWidth() / 2, pos.y - getHeight() / 2);
 		setRegion(bb.getFrame(delta));
-
 
 		// =================
 		// =================
@@ -61,12 +63,15 @@ public abstract class AbstractCharacter extends Sprite implements UIInteractiveC
 			if (pos.x < ppm(5) && lv.x < 0) {
 				lv.x = 0f;
 				bb.getBody().setLinearVelocity(lv);
+				if (this instanceof Enemy) {
+					Enemy e = (Enemy) this;
+					e.reverseRun();
+				}
 			}
 		}
 
 	}
 
-	
 	@Override
 	public void follow(OrthographicCamera cam) {
 		UIInteractiveCharacterBodyBox bb = getBodyBox();
@@ -77,12 +82,13 @@ public abstract class AbstractCharacter extends Sprite implements UIInteractiveC
 			// =====================
 			// prevent camera to go behind the map <---
 			// =====================
-			if (pos.x > ps.getViewport().getWorldWidth() / 2)
+			if (pos.x > ps.getViewport().getWorldWidth() / 2) {
 				ps.getCamera().position.x = pos.x;
+			}
 		}
-		
+
 	}
-	
+
 	@Override
 	public void draw(Batch batch) {
 		super.draw(batch);
@@ -109,12 +115,7 @@ public abstract class AbstractCharacter extends Sprite implements UIInteractiveC
 
 	@Override
 	public boolean isDestroyed() {
-		return false;
-	}
-
-	@Override
-	public void setCategoryFilter(short categoryBits) {
-
+		return BodyBit.DESTROYED.is(getBodyBox().getBodyFixture().getFilterData().categoryBits);
 	}
 
 	@Override

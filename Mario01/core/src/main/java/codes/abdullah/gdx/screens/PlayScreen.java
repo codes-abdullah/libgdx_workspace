@@ -76,8 +76,9 @@ public class PlayScreen implements Screen {
 		this.world.setContactListener(new WorldContactListener());
 		this.mario = new Mario(this);
 		
-		Goomba g = new Goomba(this);		
-		enemies.add(g);
+
+
+		enemies.addAll(Goomba.getList(this));
 
 		this.b2dr = new Box2DDebugRenderer();
 
@@ -144,42 +145,7 @@ public class PlayScreen implements Screen {
 
 	}
 
-	// sprite(30.0x285.96353)[16.0x16.0], sprite-region(15360x19200)[7168x18176],
-	// sprite-texture[512x64], body(30.0x285.68558), stand(15360x19200)[7168x18176]
-//	private void logmario() {
-//		String sprite = String.format("sprite(%sx%s)[%sx%s]", mario.getX(), mario.getY(), mario.getWidth(),
-//				mario.getHeight());
-////		String spriteRegion = null;
-//		String spriteRegion = String.format("sprite-region(%sx%s)[%sx%s]", mario.getRegionX(), mario.getRegionY(),
-//				mario.getRegionWidth(), mario.getRegionHeight());
-//
-//		Rectangle r = mario.getBoundingRectangle();
-//		String spriteBounds = String.format("sprite-bounds(%sx%s)[%sx%s]", r.x, r.y, r.width, r.height);
-//
-////		String spriteTexture = null;
-//		String spriteTexture = String.format("sprite-texture[%sx%s]", mario.getTexture().getWidth(),
-//				mario.getTexture().getHeight());
-//		String body = String.format("body(%sx%s)", mario.getBodyBox().getBody().getPosition().x,
-//				mario.getBodyBox().getBody().getPosition().y);
-////		String stand = null;
-//		String stand = String.format("stand(%sx%s)[%sx%s]", mario.getBodyBox().getStandTextureRegion().getRegionX(), mario.getBodyBox().getStandTextureRegion().getRegionY(),
-//				mario.getBodyBox().getStandTextureRegion().getRegionWidth(), mario.getBodyBox().getStandTextureRegion().getRegionHeight());
-////		log("%s, %s, %s, %s, %s, %s\n", sprite, spriteBounds, spriteRegion, spriteTexture, body, stand);
-//
-//	}
 
-	private boolean canLog() {
-		if (logcounter++ > 20) {
-			logcounter = 0;
-			return true;
-		}
-		return false;
-	}
-
-	private void log(String format, Object... args) {
-		if (canLog())
-			System.out.printf(format, args);
-	}
 
 	@Override
 	public void render(float delta) {
@@ -218,7 +184,7 @@ public class PlayScreen implements Screen {
 		mario.draw(main.batch);
 		
 		for (UIInteractiveCharacter e : enemies) {
-//			e.draw(main.batch);
+			e.draw(main.batch);
 		}
 		
 		

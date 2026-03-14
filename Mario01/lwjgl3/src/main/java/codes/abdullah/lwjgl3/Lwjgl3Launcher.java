@@ -4,7 +4,6 @@ import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Application;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3ApplicationConfiguration;
 
 import codes.abdullah.gdx.MainGDX;
-import codes.abdullah.gdx.ViewportDemo;
 
 /** Launches the desktop (LWJGL3) application. */
 public class Lwjgl3Launcher {
@@ -15,8 +14,6 @@ public class Lwjgl3Launcher {
 
     private static Lwjgl3Application createApplication() {
     	Lwjgl3ApplicationConfiguration conf = getDefaultConfiguration();
-    	ViewportDemo vd = new ViewportDemo();
-//    	return new Lwjgl3Application(vd, conf);
         return new Lwjgl3Application(new MainGDX(), conf);
     }
 

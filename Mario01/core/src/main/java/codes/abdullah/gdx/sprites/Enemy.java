@@ -2,66 +2,93 @@ package codes.abdullah.gdx.sprites;
 
 import static codes.abdullah.gdx.Utils.ppm;
 
-import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.Batch;
-import com.badlogic.gdx.graphics.g2d.Sprite;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.Body;
-import com.badlogic.gdx.physics.box2d.BodyDef;
-import com.badlogic.gdx.physics.box2d.BodyDef.BodyType;
-import com.badlogic.gdx.physics.box2d.CircleShape;
-import com.badlogic.gdx.physics.box2d.EdgeShape;
-import com.badlogic.gdx.physics.box2d.FixtureDef;
-import com.badlogic.gdx.utils.Array;
+import com.badlogic.gdx.physics.box2d.Filter;
 
+import codes.abdullah.gdx.UIInteractiveCharacterStateMarker.StateEnum;
 import codes.abdullah.gdx.screens.PlayScreen;
 
-public abstract class Enemy extends Sprite {
+public abstract class Enemy extends AbstractCharacter {
+	/** holder to avoid calling reverse on next frame */
+	private boolean justReversed = false;
 
-	public Body body;
-	private PlayScreen ps;
-	private float statetime;
-	private Animation<TextureRegion> walkAnimation;
-	private Array<TextureRegion> frames;
-	
-	public Enemy(PlayScreen ps, String textureName) {
-		super(ps.getAtlas().findRegion(textureName));
+	private Vector2 linearVelocity = new Vector2(80, 0);
+	private float hideSpriteTimer = 2;
+	private final Vector2 lastPos = new Vector2();
+	private float jamTimer = 0f;
+	public static final BodyBits ENEMY_AND_OBJECTS = BodyBits.of(BodyBit.ENEMY).or(BodyBit.values()).not(BodyBit.MARIO,
+			BodyBit.DESTROYED, BodyBit.GROUND);
+	public static final BodyBits ENEMY_AND_MARIO = BodyBits.of(BodyBit.ENEMY, BodyBit.MARIO);
 
-		this.ps = ps;
-		BodyDef bd = new BodyDef();
-		bd.position.set(ppm(30), ppm(300));
-		bd.type = BodyType.DynamicBody;
-
-		CircleShape shape = new CircleShape();
-		shape.setRadius(ppm(7));
-
-		FixtureDef fd = new FixtureDef();
-		fd.shape = shape;
-		fd.filter.categoryBits = AbstractInteractiveObject.BIT_ENEMY;
-		fd.filter.maskBits = AbstractInteractiveObject.BIT_GROUND | AbstractInteractiveObject.BIT_COIN | AbstractInteractiveObject.BIT_MARIO
-				| AbstractInteractiveObject.BIT_BRICK | AbstractInteractiveObject.BIT_ENEMY | AbstractInteractiveObject.BIT_OBJECT;
-
-		body = ps.getWorld().createBody(bd);
-		body.createFixture(fd);
-
-		EdgeShape head = new EdgeShape();
-		head.set(new Vector2(ppm(-2), ppm(10)), new Vector2(ppm(2), ppm(10)));
-
-		FixtureDef headfdef = new FixtureDef();
-		headfdef.shape = head;
-		headfdef.isSensor = true;
-
-		body.createFixture(headfdef).setUserData(this);
-
+	public Enemy(PlayScreen ps, String textureName, Vector2 initialPosition) {
+		super(ps, textureName, initialPosition);
 	}
 
+	@Override
+	public void render(float delta) {
+		super.render(delta);
+		if (isDestroyed()) {
+			hideSpriteTimer -= delta;
+			return;
+		}
+		getState().setX(StateEnum.RUN);
+
+		Body body = getBodyBox().getBody();
+
+		// trying to move
+		body.setLinearVelocity(ppm(linearVelocity.x), body.getLinearVelocity().y);
+
+		Vector2 currentPos = body.getPosition();
+		float movedX = Math.abs(currentPos.x - lastPos.x);
+
+		boolean tryingToMove = Math.abs(linearVelocity.x) > 0.01f;
+		boolean barelyMoved = movedX < 0.001f;
+
+		if (tryingToMove && barelyMoved) {
+			jamTimer += delta;
+			if (jamTimer > 0.2f) {
+				// =================
+				// here, the body considered jammed, must be reversed
+				// =================
+				if (!justReversed)
+					reverseRun();
+				else
+					justReversed = false;
+			}
+		} else {
+			jamTimer = 0f;
+		}
+
+		lastPos.set(currentPos);
+	}
+
+	@Override
+	public void destroy() {
+		if (isDestroyed())
+			return;
+
+		Filter f = new Filter();
+		f.categoryBits = BodyBit.DESTROYED.bit();
+		getState().setX(StateEnum.STAND);
+		getBodyBox().getBodyFixture().setFilterData(f);
+		getPlayScreen().queueToDestroy(getBodyBox().getBody());
+	}
 
 	@Override
 	public void draw(Batch batch) {
-		super.draw(batch);
+		if (hideSpriteTimer > 0)
+			super.draw(batch);
 	}
 
+	@Override
+	public BodyBits getBodyMaskBits() {
+		return super.getBodyMaskBits().or(BodyBit.ENEMY);
+	}
 
-
+	public void reverseRun() {
+		justReversed = true;
+		linearVelocity.x = -linearVelocity.x;
+	}
 }

@@ -4,9 +4,12 @@ import static codes.abdullah.gdx.Utils.ppm;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
-import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.physics.box2d.Body;
+import com.badlogic.gdx.physics.box2d.Filter;
+import com.badlogic.gdx.physics.box2d.FixtureDef;
+import com.badlogic.gdx.physics.box2d.PolygonShape;
 
 import codes.abdullah.gdx.UIInteractiveCharacterAtlasCoordinates;
 import codes.abdullah.gdx.UIInteractiveCharacterBodyBox;
@@ -28,30 +31,38 @@ public class Mario extends AbstractCharacter {
 			Utils.ATLAS_LITTLE_MARIO, 0, 16, 16, 1);
 	private static final UIInteractiveCharacterAtlasCoordinates LITTLE_MARIO_BREAKING = new UIInteractiveCharacterAtlasCoordinates(
 			Utils.ATLAS_LITTLE_MARIO, 4, 16, 16, 1);
+	private static final UIInteractiveCharacterAtlasCoordinates LITTLE_MARIO_DESTROYED = new UIInteractiveCharacterAtlasCoordinates(
+			Utils.ATLAS_LITTLE_MARIO, 6, 16, 16, 1);
 
 	public Mario(PlayScreen ps) {
 		this(ps, Utils.ATLAS_LITTLE_MARIO);
 	}
 
 	public Mario(PlayScreen ps, String textureName) {
-		super(ps, textureName);
+		super(ps, textureName, WORLD_INITIAL_POSITION);
+		Body body = getBodyBox().getBody();
+		// ================
+//		PolygonShape footShape = new PolygonShape();
+//		Vector2[] vertices = new Vector2[4];
+//		vertices[0] = ppm(new Vector2(-3, 10));
+//		vertices[1] = ppm(new Vector2(3, 10));
+//		vertices[2] = ppm(new Vector2(-3, 8));
+//		vertices[3] = ppm(new Vector2(3, 8));
+//		footShape.set(vertices);
+//		
+//		FixtureDef headFixtureDef = new FixtureDef();
+//		headFixtureDef.shape = footShape;
+//		headFixtureDef.restitution = 0.5f;
+//		headFixtureDef.filter.categoryBits = getBodyCategoryBits().bits();
+//		headFixtureDef.filter.maskBits = getBodyMaskBits().bits();
+////		headFixtureDef.friction = 0f;
+//
+//		body.createFixture(headFixtureDef).setUserData(this);
 	}
 
-
 	@Override
-	public Vector2 getInitialPosition() {
-		return new Vector2(WORLD_INITIAL_POSITION);
-	}
-
-	@Override
-	public short getBodyCategoryBits() {
-		return UIInteractiveObject.BIT_MARIO;
-	}
-	@Override
-	public short getBodyMaskBits() {
-		return UIInteractiveObject.BIT_GROUND | UIInteractiveObject.BIT_COIN
-				| UIInteractiveObject.BIT_BRICK | UIInteractiveObject.BIT_ENEMY
-				| UIInteractiveObject.BIT_OBJECT;
+	public BodyBits getBodyCategoryBits() {
+		return BodyBits.of(BodyBit.MARIO);
 	}
 
 	@Override
@@ -82,7 +93,8 @@ public class Mario extends AbstractCharacter {
 		else if (Gdx.input.isKeyPressed(Input.Keys.RIGHT) && Gdx.input.isKeyPressed(Input.Keys.LEFT))
 			return;
 
-		xImpulseFactor = Gdx.input.isKeyPressed(Input.Keys.CONTROL_RIGHT) || Gdx.input.isKeyPressed(Input.Keys.CONTROL_LEFT) ? 1.5f : 1;
+		xImpulseFactor = Gdx.input.isKeyPressed(Input.Keys.CONTROL_RIGHT)
+				|| Gdx.input.isKeyPressed(Input.Keys.CONTROL_LEFT) ? 1.5f : 1;
 		xVelocityLimit = 2 * xImpulseFactor;
 		xImpulse = 10 * xImpulseFactor;
 		Vector2 world_center = bb.getBody().getWorldCenter();
@@ -104,11 +116,11 @@ public class Mario extends AbstractCharacter {
 		if ((state.isX(StateEnum.RUN_RIGHT) || state.isX(StateEnum.BREAK)) && Gdx.input.isKeyPressed(Input.Keys.LEFT)
 				&& lv.x >= 0) {
 			state.setX(StateEnum.BREAK);
-			bb.getBody().applyLinearImpulse(new Vector2(ppm(-xImpulse/2), 0), world_center, true);
+			bb.getBody().applyLinearImpulse(new Vector2(ppm(-xImpulse / 2), 0), world_center, true);
 		} else if ((state.isX(StateEnum.RUN_LEFT) || state.isX(StateEnum.BREAK))
 				&& Gdx.input.isKeyPressed(Input.Keys.RIGHT) && lv.x <= 0) {
 			state.setX(StateEnum.BREAK);
-			bb.getBody().applyLinearImpulse(new Vector2(ppm(xImpulse/2), 0), world_center, true);
+			bb.getBody().applyLinearImpulse(new Vector2(ppm(xImpulse / 2), 0), world_center, true);
 		} else if (Gdx.input.isKeyPressed(Input.Keys.RIGHT) && lv.x <= xVelocityLimit) {
 			moveRight(delta);
 		} else if (Gdx.input.isKeyPressed(Input.Keys.LEFT) && lv.x >= -xVelocityLimit) {
@@ -121,7 +133,13 @@ public class Mario extends AbstractCharacter {
 
 	@Override
 	public void draw(Batch batch) {
-		super.draw(batch);
+		System.out.println(getX()+" x "+getY());
+		if (isDestroyed())
+			batch.draw(getTexture(), getVertices(), 0, 20);
+		else
+			super.draw(batch);
+		
+
 	}
 
 	@Override
@@ -138,16 +156,6 @@ public class Mario extends AbstractCharacter {
 
 	@Override
 	public void onInteract(UIInteractiveObject o) {
-
-	}
-
-	@Override
-	public boolean isDestroyed() {
-		return false;
-	}
-
-	@Override
-	public void setCategoryFilter(short categoryBits) {
 
 	}
 
@@ -193,4 +201,24 @@ public class Mario extends AbstractCharacter {
 		return LITTLE_MARIO_BREAKING;
 	}
 
+	@Override
+	public UIInteractiveCharacterAtlasCoordinates getDestroyAtlasCoordinates() {
+		return LITTLE_MARIO_DESTROYED;
+	}
+
+	@Override
+	public void destroy() {
+		if (isDestroyed())
+			return;
+
+		Filter f = new Filter();
+		f.categoryBits = BodyBit.DESTROYED.bit();
+		getState().setX(StateEnum.STAND);
+		getBodyBox().getBodyFixture().setFilterData(f);
+//		Vector2 v = getBodyBox().getBody().getPosition();
+//		v.x = 0f;
+//		v.y = ppm(300f);
+//		getBodyBox().getBody().setLinearVelocity(v);
+//		getPlayScreen().queueToDestroy(getBodyBox().getBody());
+	}
 }

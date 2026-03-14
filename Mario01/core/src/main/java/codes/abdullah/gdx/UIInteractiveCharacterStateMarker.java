@@ -2,7 +2,7 @@ package codes.abdullah.gdx;
 
 public class UIInteractiveCharacterStateMarker {
 	public enum StateEnum {
-		STAND, RUN_RIGHT, RUN_LEFT, JUMP_ASC, JUMP_DEC, BREAK
+		STAND, RUN, RUN_RIGHT, RUN_LEFT, JUMP_ASC, JUMP_DEC, BREAK
 	}
 	
 	private StateEnum currentYState, previousYState, currentXState, previousXState;
@@ -18,7 +18,8 @@ public class UIInteractiveCharacterStateMarker {
 	}
 
 	public boolean isRunning() {
-		return currentXState == StateEnum.RUN_RIGHT
+		return currentXState == StateEnum.RUN
+				||currentXState == StateEnum.RUN_RIGHT
 				|| currentXState == StateEnum.RUN_LEFT;
 	}
 

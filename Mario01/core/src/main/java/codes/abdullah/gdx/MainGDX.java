@@ -2,13 +2,8 @@ package codes.abdullah.gdx;
 
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.maps.MapGroupLayer;
-import com.badlogic.gdx.maps.MapLayer;
-import com.badlogic.gdx.maps.tiled.TiledMapImageLayer;
-import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
 
 import codes.abdullah.gdx.screens.PlayScreen;
-import codes.abdullah.gdx.screens.TestScreen;
 
 /**
  * {@link com.badlogic.gdx.ApplicationListener} implementation shared by all
@@ -30,7 +25,6 @@ public class MainGDX extends Game {
 	public void create() {
 		batch = new SpriteBatch();
 		setScreen(new PlayScreen(this));
-//		setScreen(new TestScreen(this));
 	}
 
 	@Override

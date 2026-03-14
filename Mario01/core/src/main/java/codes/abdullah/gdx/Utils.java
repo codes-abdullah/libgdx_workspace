@@ -18,6 +18,8 @@ import com.badlogic.gdx.physics.box2d.World;
 import com.badlogic.gdx.utils.Array;
 
 import codes.abdullah.gdx.sprites.AbstractInteractiveObject;
+import codes.abdullah.gdx.sprites.BodyBit;
+import codes.abdullah.gdx.sprites.BodyBits;
 
 public class Utils {
 
@@ -65,7 +67,7 @@ public class Utils {
 		PolygonShape shape = new PolygonShape();
 		shape.setAsBox(ppm(r.getWidth() / 2), ppm(r.getHeight() / 2));
 		FixtureDef fd = new FixtureDef();
-		fd.filter.categoryBits = AbstractInteractiveObject.BIT_OBJECT;
+		fd.filter.categoryBits = BodyBit.OBJECT.bit();
 		fd.shape = shape;
 		// =========
 		Body body = world.createBody(bd);

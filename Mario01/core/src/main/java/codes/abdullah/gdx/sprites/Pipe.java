@@ -16,4 +16,11 @@ public class Pipe extends AbstractInteractiveObject {
 	public void onInteract(UIInteractiveObject o) {
 		//override super and do nothing
 	}
+	
+	@Override
+	public BodyBits getBodyCategoryBits() {
+		return BodyBits.of(BodyBit.OBJECT);
+	}
+	
+	
 }

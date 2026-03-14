@@ -15,7 +15,6 @@ public class Coin extends AbstractInteractiveObject {
 
 	public Coin(PlayScreen ps, MapObject mo, Cell cell) {
 		super(ps, mo, cell);
-		setCategoryFilter(BIT_COIN);
 		set = ps.getMap().getTiledMap().getTileSets().getTileSet(Utils.TILESET_PALLET_01);
 	}
 
@@ -29,4 +28,11 @@ public class Coin extends AbstractInteractiveObject {
 		playScreen.hud.addCoinScore();
 		cell.setTile(set.getTile(BLANK_COIN_ID));
 	}
+	
+	@Override
+	public BodyBits getBodyCategoryBits() {
+		return BodyBits.of(BodyBit.COIN);
+	}
+	
+
 }

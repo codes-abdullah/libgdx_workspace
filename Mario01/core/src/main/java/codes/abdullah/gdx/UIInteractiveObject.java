@@ -1,16 +1,17 @@
 package codes.abdullah.gdx;
 
+import codes.abdullah.gdx.sprites.BodyBits;
+
 public interface UIInteractiveObject {
-	public static final short BIT_GROUND = 1;
-	public static final short BIT_MARIO = 2;
-	public static final short BIT_BRICK = 4;
-	public static final short BIT_COIN = 8;
-	public static final short BIT_DESTROYED = 16;
-	public static final short BIT_OBJECT = 32;
-	public static final short BIT_ENEMY = 64;
-	
 	void onInteract(UIInteractiveObject o);
+
 	boolean isDestroyed();
-	void setCategoryFilter(short categoryBits);
-	
+
+	BodyBits getBodyCategoryBits();
+
+	default BodyBits getBodyMaskBits() {
+		return getBodyCategoryBits().others();
+	}
+
+	void destroy();
 }

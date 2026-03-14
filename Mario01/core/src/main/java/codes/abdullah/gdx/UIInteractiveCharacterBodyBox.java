@@ -17,9 +17,11 @@ import com.badlogic.gdx.utils.Array;
 
 public class UIInteractiveCharacterBodyBox {
 	private Body body;
-//	private TextureRegion stand;
+	private Fixture headFixture, bodyFixture;
 	private Animation<TextureRegion> breakingAnimation;
 	private Animation<TextureRegion> runAnimation;
+	private Animation<TextureRegion> dieAnimation;
+
 	private Animation<TextureRegion> jumpAnimation;
 	private Animation<TextureRegion> standAnimation;
 	private UIInteractiveCharacter owner;
@@ -31,16 +33,17 @@ public class UIInteractiveCharacterBodyBox {
 		bd.position.set(ppm(ch.getInitialPosition()));
 		bd.type = BodyType.DynamicBody;
 
-		CircleShape shape = new CircleShape();
-		shape.setRadius(ppm(7));
+		CircleShape bodyShape = new CircleShape();
+		bodyShape.setRadius(ppm(7));
 
-		FixtureDef fd = new FixtureDef();
-		fd.shape = shape;
-		fd.filter.categoryBits = ch.getBodyCategoryBits();
-		fd.filter.maskBits = ch.getBodyMaskBits();
-
+		FixtureDef bodyFixtureDef = new FixtureDef();
+		bodyFixtureDef.shape = bodyShape;
+		bodyFixtureDef.filter.categoryBits = ch.getBodyCategoryBits().bits();
+		bodyFixtureDef.filter.maskBits = ch.getBodyMaskBits().bits();
+//		bodyFixtureDef.friction = 0f;
 		body = ch.getPlayScreen().getWorld().createBody(bd);
-		body.createFixture(fd);
+		bodyFixture = body.createFixture(bodyFixtureDef);
+		bodyFixture.setUserData(owner);
 
 		runAnimation = new Animation<TextureRegion>(0.1f, getFramesByAtlasCoordinates(owner.getRunAtlasCoordinates()));
 		jumpAnimation = new Animation<TextureRegion>(0.1f,
@@ -49,30 +52,29 @@ public class UIInteractiveCharacterBodyBox {
 				getFramesByAtlasCoordinates(owner.getBreakingAtlasCoordinates()));
 		standAnimation = new Animation<TextureRegion>(0.1f,
 				getFramesByAtlasCoordinates(owner.getStandAtlasCoordinates()));
+		dieAnimation = new Animation<TextureRegion>(0.1f,
+				getFramesByAtlasCoordinates(owner.getDestroyAtlasCoordinates()));
 
 		
 		// ================
-		PolygonShape head = new PolygonShape();
+		PolygonShape headShape = new PolygonShape();
 		Vector2[] vertices = new Vector2[4];
-		vertices[0] = ppm(new Vector2(-5, 10));
-		vertices[1] = ppm(new Vector2(5, 10));
-		vertices[2] = ppm(new Vector2(-5, 8));
-		vertices[3] = ppm(new Vector2(5, 8));
-		head.set(vertices);
+		vertices[0] = ppm(new Vector2(-3, 10));
+		vertices[1] = ppm(new Vector2(3, 10));
+		vertices[2] = ppm(new Vector2(-3, 8));
+		vertices[3] = ppm(new Vector2(3, 8));
+		headShape.set(vertices);
 		
-//		EdgeShape head = new EdgeShape();
-//		head.set(ppm(new Vector2(-2, 10)), ppm(new Vector2(2, 10)));
-//
-		FixtureDef headfdef = new FixtureDef();
-		headfdef.shape = head;
-		headfdef.restitution = 0.5f;
-//		headfdef.isSensor = true;
-//		headfdef.isSensor = true;
-//
-		Fixture fixture = body.createFixture(headfdef);
-		fixture.setUserData(owner);
-		// ================
+		FixtureDef headFixtureDef = new FixtureDef();
+		headFixtureDef.shape = headShape;
+		headFixtureDef.restitution = 0.5f;
+		headFixtureDef.filter.categoryBits = ch.getBodyCategoryBits().bits();
+		headFixtureDef.filter.maskBits = ch.getBodyMaskBits().bits();
+//		headFixtureDef.friction = 0f;
 
+		headFixture = body.createFixture(headFixtureDef);
+		headFixture.setUserData(owner);
+		
 	}
 
 	public Array<TextureRegion> getFramesByAtlasCoordinates(UIInteractiveCharacterAtlasCoordinates atlasCoordinates) {
@@ -91,6 +93,14 @@ public class UIInteractiveCharacterBodyBox {
 		}
 		return arr;
 	}
+	
+	public Fixture getHeadFixture() {
+		return headFixture;
+	}
+	
+	public Fixture getBodyFixture() {
+		return bodyFixture;
+	}
 
 	public Body getBody() {
 		return body;
@@ -100,7 +110,9 @@ public class UIInteractiveCharacterBodyBox {
 		TextureRegion reg;
 		Vector2 lv = body.getLinearVelocity();
 		UIInteractiveCharacterStateMarker state = owner.getState();
-		if (state.isJumping()) {
+		if (owner.isDestroyed()) {
+			reg = dieAnimation.getKeyFrame(state.getTimer());
+		}else if (state.isJumping()) {
 			reg = jumpAnimation.getKeyFrame(state.getTimer());
 		} else if (state.isRunning()) {
 			reg = runAnimation.getKeyFrame(state.getTimer(), true);
