@@ -18,7 +18,7 @@ public class Brick extends AbstractInteractiveObject {
 	public void onInteract(UIInteractiveObject o) {
 		super.onInteract(o);
 		playScreen.getAssetManager().get(Utils.SOUND_BREAK_BLOCK, Sound.class).play();
-		playScreen.hud.addBrickScore();
+		playScreen.getHud().addBrickScore();
 	}
 	
 	@Override

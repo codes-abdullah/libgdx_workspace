@@ -71,7 +71,7 @@ public abstract class AbstractInteractiveObject implements UIInteractiveObject {
 		fixture.setFilterData(f);
 
 		cell.setTile(null);
-		playScreen.queueToDestroy(body);
+//		playScreen.queueToDestroy(body);
 	}
 
 	@Override

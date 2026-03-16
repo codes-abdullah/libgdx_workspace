@@ -3,19 +3,22 @@ package codes.abdullah.gdx;
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 
-import codes.abdullah.gdx.screens.PlayScreen;
-
+import codes.abdullah.gdx.screens.Screen01;
+import codes.abdullah.gdx.screens.TestScreen;
+import static codes.abdullah.gdx.Utils.*;
 /**
  * {@link com.badlogic.gdx.ApplicationListener} implementation shared by all
  * platforms.
  */
 public class MainGDX extends Game {
 	public SpriteBatch batch;
-	public static final int j = 1;
-	public static final int VIEWPORT_WIDTH = 400*j;
-	public static final int VIEWPORT_HEIGHT = 208*j;
+	
+	public static final int VIEWPORT_WIDTH = zoom(400);
+	public static final int VIEWPORT_HEIGHT = zoom(208);
 	public static final int WINDOW_WIDTH = 600;
 	public static final int WINDOW_HEIGHT = 400;
+	
+	
 
 	public MainGDX() {
 		
@@ -24,13 +27,17 @@ public class MainGDX extends Game {
 	@Override
 	public void create() {
 		batch = new SpriteBatch();
-		setScreen(new PlayScreen(this));
+		setScreen(new Screen01(this));
+//		setScreen(new TestScreen(this));
+//		setScreen(new DebugScreen());
 	}
 
 	@Override
 	public void resize(int width, int height) {
 		super.resize(width, height);
 	}
+	
+	
 
 	@Override
 	public void render() {

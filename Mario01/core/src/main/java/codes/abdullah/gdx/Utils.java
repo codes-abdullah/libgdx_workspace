@@ -39,11 +39,10 @@ public class Utils {
 	public static final String[] SOUNDS = { SOUND_JUMP, SOUND_COIN, SOUND_BREAK_BLOCK, SOUND_COIN_BUMP };
 	public static final String[] MUSICS = { MUSIC_OVERWORLD };
 	// ==========================
-	public static final float MARIO_DEF_X = 30;
-	public static final float MARIO_DEF_Y = 300;
-	public static final float GOOMBA_DEF_X = 80;
-	public static final float GOOMBA_DEF_Y = 300;
-	
+	public static final float ZOOM_FACTOR = 1;
+	public static final float VELOCITY_FACTOR = 1;
+	// ==========================
+	// ==========================
 
 	/** create static bodies based on map layers */
 	public static void createStaticBodies(World world, MapLayer ml) {
@@ -81,23 +80,35 @@ public class Utils {
 				&& !(ml instanceof MapGroupLayer);
 	}
 
+	public static float velocity(float n) {
+		return n * VELOCITY_FACTOR;
+	}
+
+	public static int velocity(int n) {
+		return (int) (n * VELOCITY_FACTOR);
+	}
+
+	public static float zoom(float n) {
+		return n * ZOOM_FACTOR;
+	}
+
+	public static int zoom(int n) {
+		return (int) (n * ZOOM_FACTOR);
+	}
+
 	public static float ppm(float f) {
 		return f / 100;
 	}
 
-	
 	public static Vector2 ppm(Vector2 v) {
 		v.x = ppm(v.x);
-		v.y= ppm(v.y);
+		v.y = ppm(v.y);
 		return v;
 	}
-	
-	
+
 	public static float mpp(float f) {
 		return f * 100;
 	}
-	
-	
 
 //	public static int ppm(int f) {
 //		return f / 100;

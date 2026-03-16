@@ -1,5 +1,7 @@
 package codes.abdullah.gdx.sprites;
 
+import static codes.abdullah.gdx.Utils.velocity;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -12,7 +14,7 @@ import codes.abdullah.gdx.Utils;
 import codes.abdullah.gdx.screens.PlayScreen;
 
 public class Goomba extends Enemy {
-
+	private static final int GOOMBA_LINEAR_VELOCITY = velocity(30);
 	private static final UIInteractiveCharacterAtlasCoordinates GOOMBA_RUN = new UIInteractiveCharacterAtlasCoordinates(
 			Utils.ATLAS_GOOMBA, 0, 16, 16, 2);
 	private static final UIInteractiveCharacterAtlasCoordinates GOOMBA_DESTROIED = new UIInteractiveCharacterAtlasCoordinates(
@@ -55,7 +57,10 @@ public class Goomba extends Enemy {
 	
 
 	
-	
+	@Override
+	public float getVelocity() {
+		return GOOMBA_LINEAR_VELOCITY;
+	}
 
 	public static List<Goomba> getList(PlayScreen ps) {
 		List<Goomba> l = new ArrayList<Goomba>();

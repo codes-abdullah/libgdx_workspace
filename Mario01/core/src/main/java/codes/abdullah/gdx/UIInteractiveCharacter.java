@@ -12,11 +12,15 @@ public interface UIInteractiveCharacter extends UIInteractiveObject {
 
 	void draw(Batch batch);
 
-	void moveRight(float delta);
+	void goRight(float delta);
 
-	void moveLeft(float delta);
+	void goLeft(float delta);
 	
+	void goJump(float delta);
 	
+	void goDown();
+	
+	void goUp();
 
 	void stopXVelocity();
 
@@ -30,7 +34,7 @@ public interface UIInteractiveCharacter extends UIInteractiveObject {
 
 	public UIInteractiveCharacterBodyBox getBodyBox();
 
-
+	float getVelocity();
 
 	Vector2 getInitialPosition();
 

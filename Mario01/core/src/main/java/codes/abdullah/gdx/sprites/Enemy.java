@@ -7,6 +7,7 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.Body;
 import com.badlogic.gdx.physics.box2d.Filter;
 
+import codes.abdullah.gdx.MainGDX;
 import codes.abdullah.gdx.UIInteractiveCharacterStateMarker.StateEnum;
 import codes.abdullah.gdx.screens.PlayScreen;
 
@@ -14,7 +15,7 @@ public abstract class Enemy extends AbstractCharacter {
 	/** holder to avoid calling reverse on next frame */
 	private boolean justReversed = false;
 
-	private Vector2 linearVelocity = new Vector2(80, 0);
+	private float linearVelocity;
 	private float hideSpriteTimer = 2;
 	private final Vector2 lastPos = new Vector2();
 	private float jamTimer = 0f;
@@ -24,6 +25,7 @@ public abstract class Enemy extends AbstractCharacter {
 
 	public Enemy(PlayScreen ps, String textureName, Vector2 initialPosition) {
 		super(ps, textureName, initialPosition);
+		linearVelocity = getVelocity();
 	}
 
 	@Override
@@ -33,17 +35,18 @@ public abstract class Enemy extends AbstractCharacter {
 			hideSpriteTimer -= delta;
 			return;
 		}
+
 		getState().setX(StateEnum.RUN);
 
 		Body body = getBodyBox().getBody();
 
 		// trying to move
-		body.setLinearVelocity(ppm(linearVelocity.x), body.getLinearVelocity().y);
+		body.setLinearVelocity(ppm(linearVelocity), body.getLinearVelocity().y);
 
 		Vector2 currentPos = body.getPosition();
 		float movedX = Math.abs(currentPos.x - lastPos.x);
 
-		boolean tryingToMove = Math.abs(linearVelocity.x) > 0.01f;
+		boolean tryingToMove = Math.abs(linearVelocity) > 0.01f;
 		boolean barelyMoved = movedX < 0.001f;
 
 		if (tryingToMove && barelyMoved) {
@@ -89,6 +92,6 @@ public abstract class Enemy extends AbstractCharacter {
 
 	public void reverseRun() {
 		justReversed = true;
-		linearVelocity.x = -linearVelocity.x;
+		linearVelocity = -linearVelocity;
 	}
 }

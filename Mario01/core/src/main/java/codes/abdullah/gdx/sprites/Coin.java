@@ -25,7 +25,7 @@ public class Coin extends AbstractInteractiveObject {
 			return;
 		}
 		playScreen.getAssetManager().get(Utils.SOUND_COIN, Sound.class).play();
-		playScreen.hud.addCoinScore();
+		playScreen.getHud().addCoinScore();
 		cell.setTile(set.getTile(BLANK_COIN_ID));
 	}
 	

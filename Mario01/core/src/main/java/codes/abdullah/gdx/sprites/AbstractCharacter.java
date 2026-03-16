@@ -119,13 +119,21 @@ public abstract class AbstractCharacter extends Sprite implements UIInteractiveC
 	}
 
 	@Override
-	public void moveRight(float delta) {
-
+	public void goUp() {
 	}
-
+	
 	@Override
-	public void moveLeft(float delta) {
-
+	public void goDown() {
+	}
+	
+	@Override
+	public void goJump(float delta) {
+	}
+	@Override
+	public void goLeft(float delta) {
+	}
+	@Override
+	public void goRight(float delta) {
 	}
 
 	@Override
