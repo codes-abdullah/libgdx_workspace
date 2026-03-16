@@ -45,7 +45,7 @@ public class UIInteractiveCharacterBodyBox {
 		bodyFixture = body.createFixture(bodyFixtureDef);
 		bodyFixture.setUserData(owner);
 
-		runAnimation = new Animation<TextureRegion>(0.1f, getFramesByAtlasCoordinates(owner.getRunAtlasCoordinates()));
+		runAnimation = new Animation<TextureRegion>(0.2f, getFramesByAtlasCoordinates(owner.getRunAtlasCoordinates()));
 		jumpAnimation = new Animation<TextureRegion>(0.1f,
 				getFramesByAtlasCoordinates(owner.getJumpAtlasCoordinates()));
 		breakingAnimation = new Animation<TextureRegion>(0.1f,

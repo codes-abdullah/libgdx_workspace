@@ -31,7 +31,7 @@ public class DebugHud implements UIView {
 	public Stage stage;
 
 	private ShapeRenderer shapeRenderer;
-	private Label lblWorldXY, lblScreenXY, lblCamXY, lblOtherXY;
+	private Label lblWorldXY, lblScreenXY, lblCamXY, lblOtherXY, lblFPS;
 	PlayScreen ps;
 
 	public DebugHud(PlayScreen ps) {
@@ -43,11 +43,13 @@ public class DebugHud implements UIView {
 		table.align(Align.bottom | Align.left);
 		table.setFillParent(true);
 
+		lblFPS = new Label("0x0", new LabelStyle(new BitmapFont(), Color.WHITE));
 		lblWorldXY = new Label("0x0", new LabelStyle(new BitmapFont(), Color.WHITE));
 		lblScreenXY = new Label("0x0", new LabelStyle(new BitmapFont(), Color.WHITE));
 		lblCamXY = new Label("0x0", new LabelStyle(new BitmapFont(), Color.WHITE));
 		lblOtherXY = new Label("0x0", new LabelStyle(new BitmapFont(), Color.WHITE));
 		lblCamXY.setAlignment(Align.left);
+		table.add(lblFPS).left().row();
 		table.add(lblScreenXY).left().row();
 		table.add(lblWorldXY).left().row();
 		table.add(lblCamXY).left().row();
@@ -98,6 +100,8 @@ public class DebugHud implements UIView {
 
 	private void updateLabel() {
 		Camera cam = ps.getCamera();
+		lblFPS.setText(String.format("FPS: %d", Gdx.graphics.getFramesPerSecond()));
+
 		lblScreenXY.setText(String.format("screen: %dx%d", Gdx.input.getX(), Gdx.input.getY()));
 		Vector3 world = ps.getCamera().unproject(new Vector3(Gdx.input.getX(), Gdx.input.getY(), 0));
 		lblWorldXY.setText(String.format("world: %.2fx%.2f", world.x, world.y));

@@ -1,43 +1,46 @@
 package codes.abdullah.gdx.sprites;
 
-import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.Batch;
-
-import codes.abdullah.gdx.MainGDX;
-import codes.abdullah.gdx.Utils;
 import static codes.abdullah.gdx.Utils.ppm;
+
+import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.math.Vector2;
+
+import codes.abdullah.gdx.Utils;
+
 public class DeadMario {
-	float x;
-	float y;
+	private static final float VELOCITY = Utils.velocity(5f);
+	private float x, y;
 
-	private float velocityY;
-	private float gravity = ppm(-180f); // pixels per second^2
+	private float jumpHeight;
+	private float gravity = ppm(-90f);
 
-	boolean active, started;
-	Mario m;
+	private boolean active;
+	private Mario m;
 
 	public DeadMario(Mario m) {
 		this.m = m;
 	}
 
-	public void startDeath() {
-		if (started)
+	public void activateDeath() {
+		if (active)
 			return;
-		this.x = m.getBodyBox().getBody().getPosition().x;
-		this.y = m.getBodyBox().getBody().getPosition().y 
-				;
-
-		started=true;
+		Vector2 pos = m.getBodyBox().getBody().getPosition();
+		this.x = pos.x;
+		this.y = pos.y;
 		active = true;
-		velocityY = ppm(100f); // initial jump upward
+		jumpHeight = ppm(200f); // initial jump upward
 	}
 
 	public void update(float delta) {
 		if (!active)
 			return;
 
-		velocityY += Utils.velocity((gravity * delta));
-		y += velocityY * delta;
+		jumpHeight += (gravity * delta) * VELOCITY;
+		y += jumpHeight * delta;
+	}
+	
+	public boolean isActive() {
+		return active;
 	}
 
 	public void draw(Batch batch) {

@@ -23,6 +23,7 @@ import codes.abdullah.gdx.screens.PlayScreen;
 public class Mario extends AbstractCharacter {
 
 	private float xImpulseFactor, xImpulse, xVelocityLimit;
+	private static final int MARIO_LINEAR_VELOCITY = velocity(10);
 	private static final Vector2 WORLD_INITIAL_POSITION = new Vector2(30, 300);
 	private static final UIInteractiveCharacterAtlasCoordinates LITTLE_MARIO_RUN = new UIInteractiveCharacterAtlasCoordinates(
 			Utils.ATLAS_LITTLE_MARIO, 1, 16, 16, 3);
@@ -34,31 +35,15 @@ public class Mario extends AbstractCharacter {
 			Utils.ATLAS_LITTLE_MARIO, 4, 16, 16, 1);
 	private static final UIInteractiveCharacterAtlasCoordinates LITTLE_MARIO_DESTROYED = new UIInteractiveCharacterAtlasCoordinates(
 			Utils.ATLAS_LITTLE_MARIO, 6, 16, 16, 1);
-	private static final int MARIO_LINEAR_VELOCITY = velocity(10);
+	private DeadMario deadMario;
+
 	public Mario(PlayScreen ps) {
 		this(ps, Utils.ATLAS_LITTLE_MARIO);
 	}
 
 	public Mario(PlayScreen ps, String textureName) {
 		super(ps, textureName, WORLD_INITIAL_POSITION);
-		Body body = getBodyBox().getBody();
-		// ================
-//		PolygonShape footShape = new PolygonShape();
-//		Vector2[] vertices = new Vector2[4];
-//		vertices[0] = ppm(new Vector2(-3, 10));
-//		vertices[1] = ppm(new Vector2(3, 10));
-//		vertices[2] = ppm(new Vector2(-3, 8));
-//		vertices[3] = ppm(new Vector2(3, 8));
-//		footShape.set(vertices);
-//		
-//		FixtureDef headFixtureDef = new FixtureDef();
-//		headFixtureDef.shape = footShape;
-//		headFixtureDef.restitution = 0.5f;
-//		headFixtureDef.filter.categoryBits = getBodyCategoryBits().bits();
-//		headFixtureDef.filter.maskBits = getBodyMaskBits().bits();
-////		headFixtureDef.friction = 0f;
-//
-//		body.createFixture(headFixtureDef).setUserData(this);
+		
 	}
 
 	@Override
@@ -66,14 +51,12 @@ public class Mario extends AbstractCharacter {
 		return BodyBits.of(BodyBit.MARIO);
 	}
 
-	DeadMario deadMario = new DeadMario(this);
-
 	@Override
 	public void draw(Batch batch) {
 		Vector2 b = getBodyBox().getBody().getPosition();
 		String str = String.format("mario: %.2fx%.2f", b.x, b.y);
 		getPlayScreen().getDebugHud().updateOtherLabel(str);
-		if (isDestroyed() ) {
+		if (isDestroyed()) {
 			deadMario.draw(batch);
 		} else {
 			super.draw(batch);
@@ -115,39 +98,39 @@ public class Mario extends AbstractCharacter {
 //				|| Gdx.input.isKeyPressed(Input.Keys.CONTROL_LEFT) ? 1.5f : 1;
 //		xVelocityLimit = 2 * xImpulseFactor;
 //		xImpulse = 10 * xImpulseFactor;
-		
+
 		xImpulseFactor = Gdx.input.isKeyPressed(Input.Keys.CONTROL_RIGHT)
 				|| Gdx.input.isKeyPressed(Input.Keys.CONTROL_LEFT) ? 1.5f : 1;
 		xVelocityLimit = 2 * xImpulseFactor;
-		xImpulse =  getVelocity()* xImpulseFactor;
-		
-		
-		if (isDestroyed() && !deadMario.started) {
-			
-			deadMario.startDeath();
+		xImpulse = getVelocity() * xImpulseFactor;
+
+		if (isDestroyed() && deadMario == null) {
+			deadMario = new DeadMario(this);
+			deadMario.activateDeath();
 			return;
 		}
-		
-		if(deadMario.started) {
+
+		if (deadMario != null && deadMario.isActive()) {
 			deadMario.update(delta);
 			return;
 		}
-		
+
 		Vector2 world_center = bb.getBody().getWorldCenter();
 		if (!state.isJumping() && Gdx.input.isKeyJustPressed(Input.Keys.UP)) {
 			goJump(delta);
 		}
 		if ((state.isX(StateEnum.RUN_RIGHT) || state.isX(StateEnum.BREAK)) && Gdx.input.isKeyPressed(Input.Keys.LEFT)
-				&& lv.x >= 0) {
+				&& lv.x > 0) {
 			state.setX(StateEnum.BREAK);
 			bb.getBody().applyLinearImpulse(new Vector2(ppm(-xImpulse / 2), 0), world_center, true);
 		} else if ((state.isX(StateEnum.RUN_LEFT) || state.isX(StateEnum.BREAK))
-				&& Gdx.input.isKeyPressed(Input.Keys.RIGHT) && lv.x <= 0) {
+				&& Gdx.input.isKeyPressed(Input.Keys.RIGHT) && lv.x < 0) {
 			state.setX(StateEnum.BREAK);
 			bb.getBody().applyLinearImpulse(new Vector2(ppm(xImpulse / 2), 0), world_center, true);
 		} else if (Gdx.input.isKeyPressed(Input.Keys.RIGHT) && lv.x <= xVelocityLimit) {
 			goRight(delta);
 		} else if (Gdx.input.isKeyPressed(Input.Keys.LEFT) && lv.x >= -xVelocityLimit) {
+
 			goLeft(delta);
 		} else if (lv.x == 0) {
 			state.setX(StateEnum.STAND);
@@ -191,7 +174,8 @@ public class Mario extends AbstractCharacter {
 
 	@Override
 	public void goLeft(float delta) {
-		Vector2 pos = getBodyBox().getBody().getPosition();
+		Body b = getBodyBox().getBody();
+		Vector2 pos = b.getPosition();
 		getState().setX(StateEnum.RUN_LEFT);
 		if (!isAllowExceedMap()) {
 			// =====================
@@ -200,8 +184,7 @@ public class Mario extends AbstractCharacter {
 				return;
 			// =====================
 		}
-		getBodyBox().getBody().applyLinearImpulse(new Vector2(ppm(-xImpulse), 0),
-				getBodyBox().getBody().getWorldCenter(), true);
+		b.applyLinearImpulse(new Vector2(ppm(-xImpulse), 0), b.getWorldCenter(), true);
 	}
 
 	@Override
