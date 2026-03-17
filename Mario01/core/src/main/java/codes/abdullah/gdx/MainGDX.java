@@ -27,8 +27,8 @@ public class MainGDX extends Game {
 	@Override
 	public void create() {
 		batch = new SpriteBatch();
-//		setScreen(new Screen01(this));
-		setScreen(new TestScreen(this));
+		setScreen(new Screen01(this));
+//		setScreen(new TestScreen(this));
 //		setScreen(new DebugScreen());
 	}
 

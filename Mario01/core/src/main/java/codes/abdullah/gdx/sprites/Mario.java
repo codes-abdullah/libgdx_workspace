@@ -36,10 +36,14 @@ public class Mario extends AbstractCharacter {
 	private static final UIInteractiveCharacterAtlasCoordinates LITTLE_MARIO_DESTROYED = new UIInteractiveCharacterAtlasCoordinates(
 			Utils.ATLAS_LITTLE_MARIO, 6, 16, 16, 1);
 	public static final BodyBits MARIO_AND_COIN_OR_BRICK = BodyBits.of(BodyBit.MARIO, BodyBit.COIN, BodyBit.BRICK);
+	public static final BodyBits MARIO_AND_GROUND = BodyBits.of(BodyBit.MARIO, BodyBit.GROUND);
 	private DeadMario deadMario;
 	private boolean wasCtrlPressed;
+	private PlayerPhysics physics;
+
 	public Mario(PlayScreen ps) {
 		this(ps, Utils.ATLAS_LITTLE_MARIO);
+		physics = new PlayerPhysics(getBodyBox().getBody());
 	}
 
 	public Mario(PlayScreen ps, String textureName) {
@@ -65,6 +69,10 @@ public class Mario extends AbstractCharacter {
 
 	}
 
+	
+	public PlayerPhysics getPhysics() {
+		return physics;
+	}
 	@Override
 	public void render(float delta) {
 		UIInteractiveCharacterBodyBox bb = getBodyBox();
@@ -74,10 +82,10 @@ public class Mario extends AbstractCharacter {
 		UIInteractiveCharacterStateMarker state = getState();
 		Vector2 pos = bb.getBody().getPosition();
 		Vector2 lv = bb.getBody().getLinearVelocity();
-		System.out.printf("%.2fx%.2f\n", lv.x, lv.y);
-		
+//		System.out.printf("%.2fx%.2f\n", lv.x, lv.y);
+
 		getPlayScreen().getDebugHud().set("velocity", String.format("%.2f", lv.x));
-		
+
 		// =================
 		// =================
 
@@ -97,63 +105,33 @@ public class Mario extends AbstractCharacter {
 			return;
 		else if (Gdx.input.isKeyPressed(Input.Keys.RIGHT) && Gdx.input.isKeyPressed(Input.Keys.LEFT))
 			return;
+		
+		physics.stopHorizontal();
 
-		
-		
-		
-		
-		
-//		getBodyBox().getRunAnimation().setFrameDuration(getRunFrameDuration());
-			
-		boolean is_ctrl_pressed_now = Gdx.input.isKeyPressed(Input.Keys.CONTROL_RIGHT)
-				|| Gdx.input.isKeyPressed(Input.Keys.CONTROL_LEFT);
-
-		xImpulseFactor = is_ctrl_pressed_now ? 1.5f : 1;
-		xVelocityLimit = 1 * xImpulseFactor;
-		xImpulse = getVelocity() * xImpulseFactor;
-
-		if (isDestroyed() && deadMario == null) {
-			deadMario = new DeadMario(this);
-			deadMario.activateDeath();
-			return;
+		if (Gdx.input.isKeyPressed(Input.Keys.LEFT)) {
+			getState().setX(StateEnum.RUN_LEFT);
+			physics.moveLeft();
+		}else if (Gdx.input.isKeyPressed(Input.Keys.RIGHT)) {
+			getState().setX(StateEnum.RUN_RIGHT);
+			physics.moveRight();
 		}
 
-		if (deadMario != null && deadMario.isActive()) {
-			deadMario.update(delta);
-			return;
+		if (Gdx.input.isKeyJustPressed(Input.Keys.UP)) {
+			getState().setY(StateEnum.JUMP_ASC);
+			physics.jump();
 		}
 
-		Vector2 world_center = bb.getBody().getWorldCenter();
-		if (!state.isJumping() && Gdx.input.isKeyJustPressed(Input.Keys.UP)) {
-			goJump(delta);
-		}
-		if ((state.isX(StateEnum.RUN_RIGHT) || state.isX(StateEnum.BREAK)) && Gdx.input.isKeyPressed(Input.Keys.LEFT)
-				&& lv.x > 0) {
-			state.setX(StateEnum.BREAK);
-			bb.getBody().applyLinearImpulse(new Vector2(ppm(-xImpulse / 2), 0), world_center, true);
-		} else if ((state.isX(StateEnum.RUN_LEFT) || state.isX(StateEnum.BREAK))
-				&& Gdx.input.isKeyPressed(Input.Keys.RIGHT) && lv.x < 0) {
-			state.setX(StateEnum.BREAK);
-			bb.getBody().applyLinearImpulse(new Vector2(ppm(xImpulse / 2), 0), world_center, true);
-		} else if (Gdx.input.isKeyPressed(Input.Keys.RIGHT) && lv.x <= xVelocityLimit) {
-			goRight(delta);
-		} else if (Gdx.input.isKeyPressed(Input.Keys.LEFT) && lv.x >= -xVelocityLimit) {
-
-			goLeft(delta);
-		} else if (lv.x == 0) {
-			state.setX(StateEnum.STAND);
-		}
+		physics.update(delta);
 
 	}
 
-	
 	@Override
 	public float getRunFrameDuration() {
 		boolean is_ctrl_pressed_now = Gdx.input.isKeyPressed(Input.Keys.CONTROL_RIGHT)
 				|| Gdx.input.isKeyPressed(Input.Keys.CONTROL_LEFT);
 		return is_ctrl_pressed_now ? super.getRunFrameDuration() * 2 : super.getRunFrameDuration();
 	}
-	
+
 	private int[] toInts() {
 		float[] f = getVertices();
 		int[] ints = new int[f.length];
@@ -175,7 +153,6 @@ public class Mario extends AbstractCharacter {
 	public void stopYVelocity() {
 
 	}
-
 
 	@Override
 	public void goRight(float delta) {
@@ -201,7 +178,7 @@ public class Mario extends AbstractCharacter {
 
 	@Override
 	public void goJump(float delta) {
-		
+
 		UIInteractiveCharacterBodyBox bb = getBodyBox();
 		Vector2 world_center = bb.getBody().getWorldCenter();
 		Vector2 pos = bb.getBody().getPosition();
@@ -232,10 +209,6 @@ public class Mario extends AbstractCharacter {
 		goJump(delta);
 	}
 
-	
-	
-
-	
 	@Override
 	public UIInteractiveCharacterAtlasCoordinates getRunAtlasCoordinates() {
 		return LITTLE_MARIO_RUN;

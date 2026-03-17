@@ -67,15 +67,28 @@ public class WorldContactListener implements ContactListener {
 			if (m.getBodyBox().getHeadFixture().equals(mf)) {
 				e.destroy();
 			}
+		}else if(Mario.MARIO_AND_GROUND.is(cbits)) {
+			Fixture mf = getMarioFixture(fa, fb);
+			Fixture of = getEnemyFixture(fa, fb);
+			Mario m = getMario(a, b);
+			m.getPhysics().beginGroundContact();
 		}
 
 	}
 
 	@Override
 	public void endContact(Contact contact) {
-		handleNext = true;
-		mario = null;
-		uii = null;
+		Fixture fa = contact.getFixtureA();
+		Fixture fb = contact.getFixtureB();
+		Object a = fa.getUserData();
+		Object b = fb.getUserData();
+
+		int cbits = fa.getFilterData().categoryBits | fb.getFilterData().categoryBits;
+
+		if(Mario.MARIO_AND_GROUND.is(cbits)) {
+			Mario m = getMario(a, b);
+			m.getPhysics().endGroundContact();
+		}
 	}
 
 	@Override
