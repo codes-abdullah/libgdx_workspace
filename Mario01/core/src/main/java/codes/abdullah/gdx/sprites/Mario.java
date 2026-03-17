@@ -23,7 +23,7 @@ import codes.abdullah.gdx.screens.PlayScreen;
 public class Mario extends AbstractCharacter {
 
 	private float xImpulseFactor, xImpulse, xVelocityLimit;
-	private static final int MARIO_LINEAR_VELOCITY = velocity(10);
+	private static final int MARIO_LINEAR_VELOCITY = velocity(5);
 	private static final Vector2 WORLD_INITIAL_POSITION = new Vector2(30, 300);
 	private static final UIInteractiveCharacterAtlasCoordinates LITTLE_MARIO_RUN = new UIInteractiveCharacterAtlasCoordinates(
 			Utils.ATLAS_LITTLE_MARIO, 1, 16, 16, 3);
@@ -35,15 +35,16 @@ public class Mario extends AbstractCharacter {
 			Utils.ATLAS_LITTLE_MARIO, 4, 16, 16, 1);
 	private static final UIInteractiveCharacterAtlasCoordinates LITTLE_MARIO_DESTROYED = new UIInteractiveCharacterAtlasCoordinates(
 			Utils.ATLAS_LITTLE_MARIO, 6, 16, 16, 1);
+	public static final BodyBits MARIO_AND_COIN_OR_BRICK = BodyBits.of(BodyBit.MARIO, BodyBit.COIN, BodyBit.BRICK);
 	private DeadMario deadMario;
-
+	private boolean wasCtrlPressed;
 	public Mario(PlayScreen ps) {
 		this(ps, Utils.ATLAS_LITTLE_MARIO);
 	}
 
 	public Mario(PlayScreen ps, String textureName) {
 		super(ps, textureName, WORLD_INITIAL_POSITION);
-		
+		ps.getDebugHud().add("velocity");
 	}
 
 	@Override
@@ -73,7 +74,10 @@ public class Mario extends AbstractCharacter {
 		UIInteractiveCharacterStateMarker state = getState();
 		Vector2 pos = bb.getBody().getPosition();
 		Vector2 lv = bb.getBody().getLinearVelocity();
-
+		System.out.printf("%.2fx%.2f\n", lv.x, lv.y);
+		
+		getPlayScreen().getDebugHud().set("velocity", String.format("%.2f", lv.x));
+		
 		// =================
 		// =================
 
@@ -94,14 +98,18 @@ public class Mario extends AbstractCharacter {
 		else if (Gdx.input.isKeyPressed(Input.Keys.RIGHT) && Gdx.input.isKeyPressed(Input.Keys.LEFT))
 			return;
 
-//		xImpulseFactor = Gdx.input.isKeyPressed(Input.Keys.CONTROL_RIGHT)
-//				|| Gdx.input.isKeyPressed(Input.Keys.CONTROL_LEFT) ? 1.5f : 1;
-//		xVelocityLimit = 2 * xImpulseFactor;
-//		xImpulse = 10 * xImpulseFactor;
+		
+		
+		
+		
+		
+//		getBodyBox().getRunAnimation().setFrameDuration(getRunFrameDuration());
+			
+		boolean is_ctrl_pressed_now = Gdx.input.isKeyPressed(Input.Keys.CONTROL_RIGHT)
+				|| Gdx.input.isKeyPressed(Input.Keys.CONTROL_LEFT);
 
-		xImpulseFactor = Gdx.input.isKeyPressed(Input.Keys.CONTROL_RIGHT)
-				|| Gdx.input.isKeyPressed(Input.Keys.CONTROL_LEFT) ? 1.5f : 1;
-		xVelocityLimit = 2 * xImpulseFactor;
+		xImpulseFactor = is_ctrl_pressed_now ? 1.5f : 1;
+		xVelocityLimit = 1 * xImpulseFactor;
 		xImpulse = getVelocity() * xImpulseFactor;
 
 		if (isDestroyed() && deadMario == null) {
@@ -138,6 +146,14 @@ public class Mario extends AbstractCharacter {
 
 	}
 
+	
+	@Override
+	public float getRunFrameDuration() {
+		boolean is_ctrl_pressed_now = Gdx.input.isKeyPressed(Input.Keys.CONTROL_RIGHT)
+				|| Gdx.input.isKeyPressed(Input.Keys.CONTROL_LEFT);
+		return is_ctrl_pressed_now ? super.getRunFrameDuration() * 2 : super.getRunFrameDuration();
+	}
+	
 	private int[] toInts() {
 		float[] f = getVertices();
 		int[] ints = new int[f.length];
@@ -160,10 +176,6 @@ public class Mario extends AbstractCharacter {
 
 	}
 
-	@Override
-	public void onInteract(UIInteractiveObject o) {
-
-	}
 
 	@Override
 	public void goRight(float delta) {
@@ -189,6 +201,7 @@ public class Mario extends AbstractCharacter {
 
 	@Override
 	public void goJump(float delta) {
+		
 		UIInteractiveCharacterBodyBox bb = getBodyBox();
 		Vector2 world_center = bb.getBody().getWorldCenter();
 		Vector2 pos = bb.getBody().getPosition();
@@ -210,17 +223,19 @@ public class Mario extends AbstractCharacter {
 	}
 
 	@Override
-	public void goDown() {
-		// TODO Auto-generated method stub
+	public void goDown(float delta) {
 
 	}
 
 	@Override
-	public void goUp() {
-		// TODO Auto-generated method stub
-
+	public void goUp(float delta) {
+		goJump(delta);
 	}
 
+	
+	
+
+	
 	@Override
 	public UIInteractiveCharacterAtlasCoordinates getRunAtlasCoordinates() {
 		return LITTLE_MARIO_RUN;

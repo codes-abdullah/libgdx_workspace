@@ -56,10 +56,16 @@ public class WorldContactListener implements ContactListener {
 				//Mario killing Enemy
 				//==============
 				e.destroy();
-//				System.out.println("mario killing enemy");
 			} else {
 				m.destroy();
-//				System.out.println("enemy killing mario");
+			}
+		}else if (Mario.MARIO_AND_COIN_OR_BRICK.is(cbits)) {
+			Fixture mf = getMarioFixture(fa, fb);
+			Fixture of = getEnemyFixture(fa, fb);
+			Mario m = getMario(a, b);
+			UIInteractiveObject e = getCoinOrBrick(a, b);
+			if (m.getBodyBox().getHeadFixture().equals(mf)) {
+				e.destroy();
 			}
 		}
 
@@ -100,5 +106,9 @@ public class WorldContactListener implements ContactListener {
 
 	private Enemy getEnemy(Object a, Object b) {
 		return a instanceof Enemy ? (Enemy) a : (Enemy) b;
+	}
+	
+	private UIInteractiveObject getCoinOrBrick(Object a, Object b) {
+		return (a instanceof Coin) || (a instanceof Brick) ? (UIInteractiveObject) a : (UIInteractiveObject) b;
 	}
 }

@@ -15,8 +15,8 @@ public class MainGDX extends Game {
 	
 	public static final int VIEWPORT_WIDTH = zoom(400);
 	public static final int VIEWPORT_HEIGHT = zoom(208);
-	public static final int WINDOW_WIDTH = 600;
-	public static final int WINDOW_HEIGHT = 400;
+	public static final int WINDOW_WIDTH = 1024;
+	public static final int WINDOW_HEIGHT = 800;
 	
 	
 
@@ -27,8 +27,8 @@ public class MainGDX extends Game {
 	@Override
 	public void create() {
 		batch = new SpriteBatch();
-		setScreen(new Screen01(this));
-//		setScreen(new TestScreen(this));
+//		setScreen(new Screen01(this));
+		setScreen(new TestScreen(this));
 //		setScreen(new DebugScreen());
 	}
 

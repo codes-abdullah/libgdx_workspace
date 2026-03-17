@@ -39,7 +39,7 @@ public class Utils {
 	public static final String[] SOUNDS = { SOUND_JUMP, SOUND_COIN, SOUND_BREAK_BLOCK, SOUND_COIN_BUMP };
 	public static final String[] MUSICS = { MUSIC_OVERWORLD };
 	// ==========================
-	private static final float ZOOM_FACTOR = 1;
+	private static final float ZOOM_FACTOR = 1f;
 	private static final float VELOCITY_FACTOR = 1;
 	// ==========================
 	// ==========================

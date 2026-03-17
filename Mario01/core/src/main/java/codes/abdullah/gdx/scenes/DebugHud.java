@@ -2,6 +2,9 @@ package codes.abdullah.gdx.scenes;
 
 import static codes.abdullah.gdx.Utils.ppm;
 
+import java.util.HashMap;
+import java.util.Map;
+
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Camera;
@@ -33,13 +36,14 @@ public class DebugHud implements UIView {
 	private ShapeRenderer shapeRenderer;
 	private Label lblWorldXY, lblScreenXY, lblCamXY, lblOtherXY, lblFPS;
 	PlayScreen ps;
-
+	private Map<String, Label> labels = new HashMap<String, Label>();
+	private Table table;
 	public DebugHud(PlayScreen ps) {
 		this.ps = ps;
 		Viewport viewport = new FitViewport(MainGDX.VIEWPORT_WIDTH, MainGDX.VIEWPORT_HEIGHT, new OrthographicCamera());
 		this.stage = new Stage(viewport, ps.getMain().batch);
 
-		Table table = new Table();
+		table = new Table();
 		table.align(Align.bottom | Align.left);
 		table.setFillParent(true);
 
@@ -66,6 +70,17 @@ public class DebugHud implements UIView {
 
 		stage.addActor(table);
 		shapeRenderer = new ShapeRenderer();
+	}
+	
+	public void add(String title) {
+		Label l = new Label(title+": 0", new LabelStyle(new BitmapFont(), Color.WHITE));;
+		table.add(l).left().row();
+		labels.put(title, l);
+		
+	}
+	
+	public void set(String key, Object text) {
+		labels.get(key).setText(key+": "+text);
 	}
 
 	@Override

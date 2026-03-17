@@ -53,25 +53,16 @@ public abstract class AbstractInteractiveObject implements UIInteractiveObject {
 
 	}
 
-	@Override
-	public void onInteract(UIInteractiveObject m) {
-		
-	}
+
 
 	@Override
 	public void destroy() {
-		if (isDestroyed())
-			return;
+		
 //		if (m instanceof UIInteractiveCharacter) {
 //			UIInteractiveCharacter c = (UIInteractiveCharacter) m;
 //			c.stopXVelocity();
 //		}
-		Filter f = new Filter();
-		f.categoryBits = BodyBit.DESTROYED.bit();
-		fixture.setFilterData(f);
 
-		cell.setTile(null);
-//		playScreen.queueToDestroy(body);
 	}
 
 	@Override

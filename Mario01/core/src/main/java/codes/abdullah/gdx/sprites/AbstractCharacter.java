@@ -108,10 +108,6 @@ public abstract class AbstractCharacter extends Sprite implements UIInteractiveC
 		return ALLOW_EXCEED_MAP;
 	}
 
-	@Override
-	public void onInteract(UIInteractiveObject o) {
-
-	}
 
 	@Override
 	public boolean isDestroyed() {
@@ -119,11 +115,11 @@ public abstract class AbstractCharacter extends Sprite implements UIInteractiveC
 	}
 
 	@Override
-	public void goUp() {
+	public void goUp(float delta) {
 	}
 	
 	@Override
-	public void goDown() {
+	public void goDown(float delta) {
 	}
 	
 	@Override
@@ -134,6 +130,30 @@ public abstract class AbstractCharacter extends Sprite implements UIInteractiveC
 	}
 	@Override
 	public void goRight(float delta) {
+	}
+	
+	@Override
+	public float getRunFrameDuration() {
+		return 0.1f;
+	}
+	
+	@Override
+	public float getBreakFrameDuration() {
+		return 0.1f;
+	}
+	
+	@Override
+	public float getDieFrameDuration() {
+		return 0.1f;
+	}
+	
+	@Override
+	public float getJumpFrameDuration() {
+		return 0.1f;
+	}
+	@Override
+	public float getStandFrameDuration() {
+		return 0.1f;
 	}
 
 	@Override

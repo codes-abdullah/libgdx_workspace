@@ -18,9 +18,9 @@ public interface UIInteractiveCharacter extends UIInteractiveObject {
 	
 	void goJump(float delta);
 	
-	void goDown();
+	void goDown(float delta);
 	
-	void goUp();
+	void goUp(float delta);
 
 	void stopXVelocity();
 
@@ -35,6 +35,14 @@ public interface UIInteractiveCharacter extends UIInteractiveObject {
 	public UIInteractiveCharacterBodyBox getBodyBox();
 
 	float getVelocity();
+	
+	float getRunFrameDuration();
+	
+	float getJumpFrameDuration();
+	float getBreakFrameDuration();
+	float getStandFrameDuration();
+	float getDieFrameDuration();
+	
 
 	Vector2 getInitialPosition();
 

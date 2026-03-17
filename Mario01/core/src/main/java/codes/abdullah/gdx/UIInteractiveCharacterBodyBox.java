@@ -40,22 +40,22 @@ public class UIInteractiveCharacterBodyBox {
 		bodyFixtureDef.shape = bodyShape;
 		bodyFixtureDef.filter.categoryBits = ch.getBodyCategoryBits().bits();
 		bodyFixtureDef.filter.maskBits = ch.getBodyMaskBits().bits();
-//		bodyFixtureDef.friction = 0f;
+
 		body = ch.getPlayScreen().getWorld().createBody(bd);
 		bodyFixture = body.createFixture(bodyFixtureDef);
 		bodyFixture.setUserData(owner);
 
-		runAnimation = new Animation<TextureRegion>(0.2f, getFramesByAtlasCoordinates(owner.getRunAtlasCoordinates()));
-		jumpAnimation = new Animation<TextureRegion>(0.1f,
+		runAnimation = new Animation<TextureRegion>(ch.getRunFrameDuration(), getFramesByAtlasCoordinates(owner.getRunAtlasCoordinates()));
+		jumpAnimation = new Animation<TextureRegion>(ch.getJumpFrameDuration(),
 				getFramesByAtlasCoordinates(owner.getJumpAtlasCoordinates()));
-		breakingAnimation = new Animation<TextureRegion>(0.1f,
+		breakingAnimation = new Animation<TextureRegion>(ch.getBreakFrameDuration(),
 				getFramesByAtlasCoordinates(owner.getBreakingAtlasCoordinates()));
-		standAnimation = new Animation<TextureRegion>(0.1f,
+		standAnimation = new Animation<TextureRegion>(ch.getStandFrameDuration(),
 				getFramesByAtlasCoordinates(owner.getStandAtlasCoordinates()));
-		dieAnimation = new Animation<TextureRegion>(0.1f,
+		dieAnimation = new Animation<TextureRegion>(ch.getDieFrameDuration(),
 				getFramesByAtlasCoordinates(owner.getDestroyAtlasCoordinates()));
 
-		
+
 		// ================
 		PolygonShape headShape = new PolygonShape();
 		Vector2[] vertices = new Vector2[4];
@@ -104,6 +104,32 @@ public class UIInteractiveCharacterBodyBox {
 
 	public Body getBody() {
 		return body;
+	}
+
+	public Animation<TextureRegion> getBreakingAnimation() {
+		return breakingAnimation;
+	}
+
+	public Animation<TextureRegion> getRunAnimation() {
+		return runAnimation;
+	}
+
+	public Animation<TextureRegion> getDieAnimation() {
+		return dieAnimation;
+	}
+
+
+	public Animation<TextureRegion> getJumpAnimation() {
+		return jumpAnimation;
+	}
+
+
+	public Animation<TextureRegion> getStandAnimation() {
+		return standAnimation;
+	}
+
+	public void setStandAnimation(Animation<TextureRegion> standAnimation) {
+		this.standAnimation = standAnimation;
 	}
 
 	public TextureRegion getFrame(float delta) {

@@ -1,4 +1,4 @@
-package codes.abdullah.gdx.screens;
+ package codes.abdullah.gdx.screens;
 
 import static codes.abdullah.gdx.Utils.ppm;
 
@@ -74,7 +74,7 @@ public class Screen01 implements PlayScreen {
 		this.world.setContactListener(new WorldContactListener());
 		this.mario = new Mario(this);
 
-		enemies.addAll(Goomba.getList(this));
+//		enemies.addAll(Goomba.getList(this));
 
 		this.b2dr = new Box2DDebugRenderer();
 

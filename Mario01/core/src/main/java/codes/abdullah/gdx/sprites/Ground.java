@@ -12,10 +12,7 @@ public class Ground extends AbstractInteractiveObject {
 		super(ps, mo, cell);
 	}
 
-	@Override
-	public void onInteract(UIInteractiveObject o) {
-		//override super and do nothing
-	}
+
 	
 	@Override
 	public BodyBits getBodyCategoryBits() {
