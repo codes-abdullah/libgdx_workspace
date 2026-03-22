@@ -52,7 +52,7 @@ public class Mario extends AbstractCharacter {
 	}
 
 	@Override
-	public BodyBits getBodyCategoryBits() {
+	public BodyBits getBodyc() {
 		return BodyBits.of(BodyBit.MARIO);
 	}
 

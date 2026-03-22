@@ -173,7 +173,6 @@ public DebugHud getDebugHud() {
 		}
 
 		map.render(delta);
-		b2dr.render(world, cam.combined);
 
 		main.batch.setProjectionMatrix(hud.stage.getCamera().combined);
 		hud.stage.draw();
@@ -192,6 +191,7 @@ public DebugHud getDebugHud() {
 		main.batch.end();
 
 		dhud.render(delta);
+		b2dr.render(world, cam.combined);
 
 	}
 

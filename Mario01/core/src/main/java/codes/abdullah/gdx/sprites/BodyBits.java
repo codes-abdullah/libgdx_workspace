@@ -56,28 +56,24 @@ public class BodyBits {
 
 	public BodyBit[] toArray() {
 		int count = 0;
-
 		// count first
 		for (BodyBit b : BodyBit.values()) {
 			if ((bits & b.bit()) != 0) {
 				count++;
 			}
 		}
-
 		BodyBit[] arr = new BodyBit[count];
 		int i = 0;
-
 		// fill
 		for (BodyBit b : BodyBit.values()) {
 			if ((bits & b.bit()) != 0) {
 				arr[i++] = b;
 			}
 		}
-
 		return arr;
 	}
 
-	public BodyBits others() {
+	public BodyBits others__() {
 		short all = 0;
 
 		for (BodyBit b : BodyBit.values()) {

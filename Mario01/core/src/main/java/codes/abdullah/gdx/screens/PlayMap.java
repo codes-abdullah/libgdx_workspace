@@ -14,7 +14,7 @@ public class PlayMap implements UIView {
 	private final Rectangle mapRect;
 
 	private TmxMapLoader mapLoader;
-	public TiledMap tiledMap;
+	private TiledMap tiledMap;
 	private OrthogonalTiledMapRenderer tiledRenderer;
 	private PlayScreen ps;
 

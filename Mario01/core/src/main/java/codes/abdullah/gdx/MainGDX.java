@@ -13,10 +13,10 @@ import static codes.abdullah.gdx.Utils.*;
 public class MainGDX extends Game {
 	public SpriteBatch batch;
 	
-	public static final int VIEWPORT_WIDTH = zoom(400);
-	public static final int VIEWPORT_HEIGHT = zoom(208);
-	public static final int WINDOW_WIDTH = 1024;
-	public static final int WINDOW_HEIGHT = 800;
+//	public static final int VIEWPORT_WIDTH = zoom(400);
+//	public static final int VIEWPORT_HEIGHT = zoom(208);
+//	public static final int WINDOW_WIDTH = 1024;
+//	public static final int WINDOW_HEIGHT = 800;
 	
 	
 
