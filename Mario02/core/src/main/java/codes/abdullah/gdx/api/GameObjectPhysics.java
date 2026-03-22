@@ -16,11 +16,13 @@ public interface GameObjectPhysics extends GameRender{
 	GameObjectBitSet getMaskBit();
 
 	void transform(GameObjectBitSet bit);
-
+	void status(GameObjectBitSet bit);
+	void contact(GameObjectBitSet bit);
+	
 	GameObjectBitSet getTransformationBit();
 
 	GameObjectBitSet getStatusBit();
+	GameObjectBitSet getContactBit();
 
-	void status(GameObjectBitSet bit);
 
 }

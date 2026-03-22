@@ -36,6 +36,8 @@ public class MarioGameCharacter implements GameCharacter {
 		this.sprite = new Sprite(screen.getTextureAtlas().findRegion(coordinates.getName()));
 		this.sprite.setRegion(0, 0, screen.ppm(16), screen.ppm(16));
 		this.pressed = MarioGameObjectTransformationBitSet.of(MarioGameObjectTransformationBit.IDEAL);
+		// ===============
+		
 	}
 
 	@Override
@@ -106,5 +108,22 @@ public class MarioGameCharacter implements GameCharacter {
 	@Override
 	public boolean isDestroyed() {
 		return getPhysics().getCategoryBit().is(MarioGameObjectContactBit.DESTROYED);
+	}
+
+	@Override
+	public void show() {
+			
+	}
+
+	@Override
+	public void hide() {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void resume() {
+		// TODO Auto-generated method stub
+		
 	}
 }

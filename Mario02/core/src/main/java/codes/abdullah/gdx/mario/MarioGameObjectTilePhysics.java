@@ -28,7 +28,7 @@ public class MarioGameObjectTilePhysics implements GameMapTilePhysics {
 	private GameMapTile tile;
 	private Body body;
 	private Fixture fixture;
-	private GameObjectBitSet categoryBit, maskBit, statusBit, transformationBit;
+	private GameObjectBitSet categoryBit, maskBit, statusBit, transformationBit, contactBit;
 
 	public MarioGameObjectTilePhysics(GameMapTile tile, MapObject mo, GameObjectBitSet categoryBit,
 			GameObjectBitSet maskBit, GameObjectBitSet statusBit, GameObjectBitSet transformationBit) {
@@ -110,7 +110,7 @@ public class MarioGameObjectTilePhysics implements GameMapTilePhysics {
 		fd.filter.categoryBits = MarioGameObjectContactBit.OBJECT.bit();
 		fd.shape = shape;
 		// =========
-		Body body = tile.getGameMap().getGameWorld().getWorld().createBody(bd);
+		Body body = screen.getGameWorld().getWorld().createBody(bd);
 		body.createFixture(fd);
 		// =========
 		return body;
@@ -139,6 +139,16 @@ public class MarioGameObjectTilePhysics implements GameMapTilePhysics {
 	@Override
 	public void status(GameObjectBitSet bit) {
 		this.statusBit=bit;
+	}
+
+	@Override
+	public void contact(GameObjectBitSet bit) {
+		this.contactBit = bit;
+	}
+
+	@Override
+	public GameObjectBitSet getContactBit() {
+		return contactBit;
 	}
 
 }

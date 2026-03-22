@@ -28,7 +28,7 @@ public class MarioGameWorld implements GameWorld {
 		this.world.setContactListener(new MarioGameWorldContactListener(this));
 		this.b2dr = new Box2DDebugRenderer();
 		this.map = new MarioGameMap(this, screen.getResources().getProperty(MarioKeys.MAP01));
-		this.map.setInitialPosition(screen.getGameCamera());
+		
 	}
 
 	@Override
@@ -84,6 +84,24 @@ public class MarioGameWorld implements GameWorld {
 	@Override
 	public GameMap getGameMap() {
 		return map;
+	}
+
+	@Override
+	public void show() {
+		this.map.setInitialPosition(screen.getGameCamera());
+		this.map.show();
+	}
+
+	@Override
+	public void hide() {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void resume() {
+		// TODO Auto-generated method stub
+		
 	}
 
 }

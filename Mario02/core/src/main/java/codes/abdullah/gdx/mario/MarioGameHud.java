@@ -94,4 +94,22 @@ public class MarioGameHud implements GameHud {
 	public GameScreen getScreen() {
 		return screen;
 	}
+
+	@Override
+	public void show() {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void hide() {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void resume() {
+		// TODO Auto-generated method stub
+		
+	}
 }

@@ -7,7 +7,7 @@ import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TiledMapRenderer;
 import com.badlogic.gdx.math.Rectangle;
 
-public interface GameMap extends GameDispose, GameDrawing, GameRender {
+public interface GameMap extends GameView {
 
 	Rectangle getBounds();
 

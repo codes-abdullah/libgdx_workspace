@@ -9,7 +9,7 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.math.Vector2;
 
-public interface GameScreen extends Screen, GameDispose, GameDrawing, GameRender {
+public interface GameScreen extends Screen, GameView {
 
 	GameCamera getGameCamera();
 

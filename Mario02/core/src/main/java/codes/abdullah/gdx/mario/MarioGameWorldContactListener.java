@@ -8,11 +8,12 @@ import com.badlogic.gdx.physics.box2d.Fixture;
 import com.badlogic.gdx.physics.box2d.Manifold;
 
 import codes.abdullah.gdx.api.GameCharacter;
-import codes.abdullah.gdx.api.GameCharacterPhysics;
 import codes.abdullah.gdx.api.GameObject;
 import codes.abdullah.gdx.api.GameObjectBitSet;
+import codes.abdullah.gdx.api.GameObjectPhysics;
 import codes.abdullah.gdx.mario.character.Enemy;
 import codes.abdullah.gdx.mario.character.Mario;
+import codes.abdullah.gdx.mario.character.MarioPhysics;
 
 public class MarioGameWorldContactListener implements ContactListener {
 
@@ -26,34 +27,38 @@ public class MarioGameWorldContactListener implements ContactListener {
 	public void beginContact(Contact contact) {
 		Fixture fa = contact.getFixtureA();
 		Fixture fb = contact.getFixtureB();
-		Object a = fa.getUserData();
-		Object b = fb.getUserData();
+		GameObjectPhysics a = (GameObjectPhysics) fa.getUserData();
+		GameObjectPhysics b = (GameObjectPhysics) fb.getUserData();
 
-		GameObjectBitSet cbits = MarioGameObjectContactBitSet.of(fa.getFilterData().categoryBits | fb.getFilterData().categoryBits);
-//		System.out.println(Enemy.ENEMY_AND_OBJECTS.is(cbits));
+		GameObjectBitSet contactBit = MarioGameObjectContactBitSet
+				.of(fa.getFilterData().categoryBits | fb.getFilterData().categoryBits);
+		a.contact(contactBit);
+		b.contact(contactBit);
+
+		// System.out.println(Enemy.ENEMY_AND_OBJECTS.is(cbits));
 //		System.out.println(fa +"("+a+")"+ " vs "+fb+"("+b+")");
 //		System.out.println("contact");
 //		System.out.println("beginContact->" + cbits);
-		if (MarioKeys.ENEMY_AND_OBJECT.is(cbits)) {
-			//==============
-			// Enemy vs Enemy
-			//==============
-			if (a instanceof Enemy && b instanceof Enemy) {
-				Enemy ea = (Enemy) a;
-				Enemy eb = (Enemy) b;
-				GameObjectBitSet eat = ea.getPhysics().getTransformationBit().xor(MarioGameObjectTransformationBit.TRANSLATE_RIGHT, MarioGameObjectTransformationBit.TRANSLATE_LEFT);
-				GameObjectBitSet ebt = ea.getPhysics().getTransformationBit().xor(MarioGameObjectTransformationBit.TRANSLATE_RIGHT, MarioGameObjectTransformationBit.TRANSLATE_LEFT);
-				ea.getPhysics().transform(eat);
-				eb.getPhysics().transform(ebt);
-				return;
-			}
-			//==============
-			// Enemy vs others (except Mario)
-			//==============
-			Enemy c = (Enemy) getCharacter(a, b);
-			GameObjectBitSet eat = c.getPhysics().getTransformationBit().xor(MarioGameObjectTransformationBit.TRANSLATE_RIGHT, MarioGameObjectTransformationBit.TRANSLATE_LEFT);
-			c.getPhysics().transform(eat);
-		} else if (MarioKeys.MARIO_AND_ENEMY.is(cbits)) {
+		if (MarioKeys.ENEMY_AND_OBJECT.is(contactBit)) {
+//			//==============
+//			// Enemy vs Enemy
+//			//==============
+//			if (a instanceof Enemy && b instanceof Enemy) {
+//				Enemy ea = (Enemy) a;
+//				Enemy eb = (Enemy) b;
+//				GameObjectBitSet eat = ea.getPhysics().getTransformationBit().xor(MarioGameObjectTransformationBit.TRANSLATE_RIGHT, MarioGameObjectTransformationBit.TRANSLATE_LEFT);
+//				GameObjectBitSet ebt = ea.getPhysics().getTransformationBit().xor(MarioGameObjectTransformationBit.TRANSLATE_RIGHT, MarioGameObjectTransformationBit.TRANSLATE_LEFT);
+//				ea.getPhysics().transform(eat);
+//				eb.getPhysics().transform(ebt);
+//				return;
+//			}
+//			//==============
+//			// Enemy vs others (except Mario)
+//			//==============
+//			Enemy c = (Enemy) getCharacter(a, b);
+//			GameObjectBitSet eat = c.getPhysics().getTransformationBit().xor(MarioGameObjectTransformationBit.TRANSLATE_RIGHT, MarioGameObjectTransformationBit.TRANSLATE_LEFT);
+//			c.getPhysics().transform(eat);
+		} else if (MarioKeys.MARIO_AND_ENEMY.is(contactBit)) {
 //			Fixture ef = getEnemyFixture(fa, fb);
 //			Fixture mf = getMarioFixture(fa, fb);
 //			Mario m = getMario(a, b);
@@ -66,7 +71,7 @@ public class MarioGameWorldContactListener implements ContactListener {
 //			} else {
 //				m.destroy();
 //			}
-		}else if (MarioKeys.MARIO_AND_COIN_OR_BRICK.is(cbits)) {
+		} else if (MarioKeys.MARIO_AND_COIN_OR_BRICK.is(contactBit)) {
 //			Fixture mf = getMarioFixture(fa, fb);
 //			Fixture of = getEnemyFixture(fa, fb);
 //			Mario m = getMario(a, b);
@@ -74,11 +79,13 @@ public class MarioGameWorldContactListener implements ContactListener {
 //			if (m.getBodyBox().getHeadFixture().equals(mf)) {
 //				e.destroy();
 //			}
-		}else if(MarioKeys.MARIO_AND_GROUND.is(cbits)) {
-			Fixture mf = getMarioFixture(fa, fb);
-			Fixture of = getEnemyFixture(fa, fb);
-			Mario m = getMario(a, b);
-			m.getPhysics().status(MarioGameObjectStatusBitSet.of(MarioGameObjectStatusBit.GROUNDED));
+		} else if (MarioKeys.MARIO_AND_GROUND.is(contactBit)) {
+			MarioPhysics marioPhysics = getMarioPhysics(a, b);
+			marioPhysics.status(MarioGameObjectStatusBitSet.of(MarioGameObjectStatusBit.GROUNDED));
+		} else if (MarioKeys.MARIO_AND_PIPE.is(contactBit)) {
+			MarioPhysics marioPhysics = getMarioPhysics(a, b);
+			if (marioPhysics.getBody().getLinearVelocity().y == 0)
+				marioPhysics.status(MarioGameObjectStatusBitSet.of(MarioGameObjectStatusBit.ELEVATED));
 		}
 	}
 
@@ -86,24 +93,32 @@ public class MarioGameWorldContactListener implements ContactListener {
 	public void endContact(Contact contact) {
 		Fixture fa = contact.getFixtureA();
 		Fixture fb = contact.getFixtureB();
-		Object a = fa.getUserData();
-		Object b = fb.getUserData();
-		GameObjectBitSet cbits = MarioGameObjectContactBitSet.of(fa.getFilterData().categoryBits | fb.getFilterData().categoryBits);
-//		System.out.println("endContact->" + cbits);
-		if (MarioKeys.ENEMY_AND_OBJECT.is(cbits)) {
-			
-		} else if (MarioKeys.MARIO_AND_ENEMY.is(cbits)) {
+		GameObjectPhysics a = (GameObjectPhysics) fa.getUserData();
+		GameObjectPhysics b = (GameObjectPhysics) fb.getUserData();
 
-		}else if (MarioKeys.MARIO_AND_COIN_OR_BRICK.is(cbits)) {
+		GameObjectBitSet contactBit = MarioGameObjectContactBitSet
+				.of(fa.getFilterData().categoryBits | fb.getFilterData().categoryBits);
 
-		}else if(MarioKeys.MARIO_AND_GROUND.is(cbits)) {
-			Fixture mf = getMarioFixture(fa, fb);
-			Fixture of = getEnemyFixture(fa, fb);
-			Mario m = getMario(a, b);
-			GameCharacterPhysics physics =  m.getPhysics();
-			Vector2 lv = physics.getBody().getLinearVelocity();
-			GameObjectBitSet bit = MarioGameObjectStatusBitSet.of(lv.y > 0 ?  MarioGameObjectStatusBit.JUMPPING : MarioGameObjectStatusBit.FALLING);
-			m.getPhysics().status(bit);
+		a.contact(a.getContactBit().xor(contactBit));
+		b.contact(b.getContactBit().xor(contactBit));
+//		System.out.println("endContact->" + contactBit+", "+a.getOwner()+" vs "+b.getOwner());
+		if (MarioKeys.ENEMY_AND_OBJECT.is(contactBit)) {
+
+		} else if (MarioKeys.MARIO_AND_ENEMY.is(contactBit)) {
+
+		} else if (MarioKeys.MARIO_AND_COIN_OR_BRICK.is(contactBit)) {
+
+		} else if (MarioKeys.MARIO_AND_GROUND.is(contactBit)) {
+//			Fixture mf = getMarioFixture(fa, fb);
+//			Fixture of = getEnemyFixture(fa, fb);
+//			Mario m = getMario(a, b);
+//			GameCharacterPhysics physics =  m.getPhysics();
+//			GameObjectBitSet bit = MarioGameObjectStatusBitSet.of(lv.y > 0 ?  MarioGameObjectStatusBit.JUMPPING : MarioGameObjectStatusBit.FALLING);
+//			m.getPhysics().status(bit);
+			MarioPhysics marioPhysics = getMarioPhysics(a, b);
+			Vector2 lv = marioPhysics.getBody().getLinearVelocity();
+			marioPhysics.status(MarioGameObjectStatusBitSet
+					.of(lv.y > 0 ? MarioGameObjectStatusBit.JUMPPING : MarioGameObjectStatusBit.FALLING));
 		}
 	}
 
@@ -116,17 +131,17 @@ public class MarioGameWorldContactListener implements ContactListener {
 	public void postSolve(Contact contact, ContactImpulse impulse) {
 
 	}
-	
+
 	public MarioGameWorld getGameWorld() {
 		return world;
 	}
-	
+
 	private GameCharacter getCharacter(Object a, Object b) {
 		return a instanceof GameCharacter ? (GameCharacter) a : (GameCharacter) b;
 	}
 
-	private Mario getMario(Object a, Object b) {
-		return a instanceof Mario ? (Mario) a : (Mario) b;
+	private MarioPhysics getMarioPhysics(GameObjectPhysics a, GameObjectPhysics b) {
+		return a.getOwner() instanceof Mario ? (MarioPhysics) a : (MarioPhysics) b;
 	}
 
 	private Fixture getMarioFixture(Fixture a, Fixture b) {
@@ -137,10 +152,10 @@ public class MarioGameWorldContactListener implements ContactListener {
 		return a.getUserData() instanceof Enemy ? a : b;
 	}
 
-	private Enemy getEnemy(Object a, Object b) {
+	private Enemy getEnemy(GameCharacter a, GameCharacter b) {
 		return a instanceof Enemy ? (Enemy) a : (Enemy) b;
 	}
-	
+
 	private GameObject getCoinOrBrick(Object a, Object b) {
 		return (a instanceof GameObject) || (a instanceof GameObject) ? (GameObject) a : (GameObject) b;
 	}

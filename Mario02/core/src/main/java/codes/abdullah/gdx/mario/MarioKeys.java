@@ -33,6 +33,8 @@ public class MarioKeys {
 	
 	public static final GameObjectBitSet MARIO_AND_COIN_OR_BRICK = MarioGameObjectContactBitSet.of(MarioGameObjectContactBit.MARIO, MarioGameObjectContactBit.COIN, MarioGameObjectContactBit.BRICK);
 	public static final GameObjectBitSet MARIO_AND_GROUND = MarioGameObjectContactBitSet.of(MarioGameObjectContactBit.MARIO, MarioGameObjectContactBit.GROUND);
+	public static final GameObjectBitSet MARIO_AND_PIPE = MarioGameObjectContactBitSet.of(MarioGameObjectContactBit.MARIO, MarioGameObjectContactBit.PIPE);
+
 	public static final GameObjectBitSet MARIO_AND_ENEMY = MarioGameObjectContactBitSet.of(MarioGameObjectContactBit.MARIO, MarioGameObjectContactBit.ENEMY);
 	public static final GameObjectBitSet ENEMY_AND_OBJECT = MarioGameObjectContactBitSet.of(MarioGameObjectContactBit.OBJECT, MarioGameObjectContactBit.ENEMY);
 	

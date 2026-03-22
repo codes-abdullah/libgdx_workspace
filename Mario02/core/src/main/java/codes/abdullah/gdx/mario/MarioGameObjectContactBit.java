@@ -5,14 +5,16 @@ import codes.abdullah.gdx.api.GameObjectBitRepository;
 
 public enum MarioGameObjectContactBit implements GameObjectBit {
 
-	GROUND(1), //
-	MARIO(2), //
-	BRICK(4), //
-	COIN(8), //
-	DESTROYED(16), //
-	OBJECT(32), //
-	ENEMY(64),
-	PIPE(128);//
+	NONE        (0), //
+
+	GROUND      (1 << 0), //
+	MARIO       (1 << 1), //
+	BRICK       (1 << 2), //
+	COIN        (1 << 3), //
+	DESTROYED   (1 << 4), //
+	OBJECT      (1 << 5), //
+	ENEMY       (1 << 6), //
+	PIPE        (1 << 7); //
 
 	private final short bit;
 

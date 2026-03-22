@@ -44,8 +44,7 @@ public class MarioGameHudDebug implements GameHud {
 		table.setFillParent(true);
 		stage.addActor(table);
 		// ================
-		Supplier<String> fps = () -> "fps: " + String.valueOf(Gdx.graphics.getFramesPerSecond());
-		add("fps", fps);
+		
 	}
 
 	@Override
@@ -75,6 +74,7 @@ public class MarioGameHudDebug implements GameHud {
 	public void add(String key, Object value) {
 		Supplier<String> supplier = (Supplier<String>) value;
 		Label lbl = new Label("fps", new LabelStyle(new BitmapFont(), Color.WHITE));
+		lbl.setFontScale(0.6f);
 		table.add(lbl).padLeft(10).left().row();
 		// ================
 		labels.put(key, lbl);
@@ -89,6 +89,25 @@ public class MarioGameHudDebug implements GameHud {
 	@Override
 	public GameScreen getScreen() {
 		return screen;
+	}
+
+	@Override
+	public void show() {
+		Supplier<String> fps = () -> "fps: " + String.valueOf(Gdx.graphics.getFramesPerSecond());
+		add("fps", fps);
+		
+	}
+
+	@Override
+	public void hide() {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void resume() {
+		// TODO Auto-generated method stub
+		
 	}
 
 }

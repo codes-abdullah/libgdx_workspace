@@ -1,7 +1,5 @@
 package codes.abdullah.gdx.mario;
 
-import java.util.function.Supplier;
-
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.Body;
 import com.badlogic.gdx.physics.box2d.BodyDef;
@@ -15,7 +13,6 @@ import codes.abdullah.gdx.api.GameCharacter;
 import codes.abdullah.gdx.api.GameCharacterPhysics;
 import codes.abdullah.gdx.api.GameCharacterPhysicsForce;
 import codes.abdullah.gdx.api.GameCharacterSpriteCoordinates;
-import codes.abdullah.gdx.api.GameHud;
 import codes.abdullah.gdx.api.GameInputProcessor;
 import codes.abdullah.gdx.api.GameObjectBitSet;
 import codes.abdullah.gdx.api.GameScreen;
@@ -23,13 +20,10 @@ import codes.abdullah.gdx.api.GameScreen;
 public class MarioGameCharacterPhysics implements GameCharacterPhysics {
 
 	private GameCharacter owner;
-	private GameObjectBitSet categoryBit, maskBit;
+	private GameObjectBitSet categoryBit, maskBit, transformationBit, statusBit, contactBit;
 	private Body body;
-	private Fixture fixture;
-	private GameObjectBitSet transformationBit = MarioGameObjectContactBitSet
-			.of(MarioGameObjectTransformationBit.IDEAL), previousTransformationBit;
+	private Fixture fixture; 
 	private GameCharacterPhysicsForce force;
-	private GameObjectBitSet statusBit;
 	private GameInputProcessor inputProcessor;
 
 	public MarioGameCharacterPhysics(GameCharacter owner, GameObjectBitSet categoryBit, GameObjectBitSet maskBit,
@@ -45,6 +39,8 @@ public class MarioGameCharacterPhysics implements GameCharacterPhysics {
 		// =================
 		this.transformationBit = MarioGameObjectTransformationBitSet.of(MarioGameObjectTransformationBit.IDEAL);
 		this.statusBit = MarioGameObjectStatusBitSet.of(MarioGameObjectStatusBit.FALLING);
+		this.contactBit = MarioGameObjectContactBitSet.of(MarioGameObjectContactBit.NONE);
+		//==================
 		GameCharacterSpriteCoordinates coordinates = owner.getCoordinates();
 		World world = owner.getGameMap().getGameWorld().getWorld();
 		BodyDef bd = new BodyDef();
@@ -62,15 +58,9 @@ public class MarioGameCharacterPhysics implements GameCharacterPhysics {
 
 		body = world.createBody(bd);
 		fixture = body.createFixture(bodyFixtureDef);
-		fixture.setUserData(owner);
+		fixture.setUserData(this);
 
-		// ===============
-		Supplier<String> transformationBitSupplier = () -> "transformation: " + transformationBit;
-		Supplier<String> statusBitSupplier = () -> "status: " + statusBit;
 
-		GameHud debugHud = owner.getGameMap().getGameWorld().getScreen().getGameHudDebug();
-		debugHud.add("status", transformationBitSupplier);
-		debugHud.add("status", statusBitSupplier);
 
 	}
 
@@ -109,9 +99,10 @@ public class MarioGameCharacterPhysics implements GameCharacterPhysics {
 	@Override
 	public void render(float delta) {
 		Vector2 lv = body.getLinearVelocity();
-
-		GameObjectBitSet input = inputProcessor.toGameObjectBitSet();
-		transformationBit = transformationBit.or(input);
+		if(statusBit.is(MarioGameObjectStatusBit.JUMPPING) && lv.y < 0)
+			status(MarioGameObjectStatusBitSet.of(MarioGameObjectStatusBit.FALLING));
+		transformationBit = inputProcessor.toGameObjectBitSet();
+//		transformationBit = transformationBit.or(input);
 
 //		System.out.println(input +" vs "+transformationBit);
 
@@ -141,8 +132,8 @@ public class MarioGameCharacterPhysics implements GameCharacterPhysics {
 
 		}
 
-		previousTransformationBit = transformationBit;
-		transformationBit = MarioGameObjectTransformationBitSet.of(MarioGameObjectTransformationBit.IDEAL);
+//		previousTransformationBit = transformationBit;
+//		transformationBit = MarioGameObjectTransformationBitSet.of(MarioGameObjectTransformationBit.IDEAL);
 
 	}
 
@@ -155,6 +146,11 @@ public class MarioGameCharacterPhysics implements GameCharacterPhysics {
 	public GameCharacterPhysicsForce getPhysicsForce() {
 		return force;
 	}
+	
+	@Override
+	public GameObjectBitSet getContactBit() {
+		return contactBit;
+	}
 
 	@Override
 	public GameObjectBitSet getTransformationBit() {
@@ -166,4 +162,8 @@ public class MarioGameCharacterPhysics implements GameCharacterPhysics {
 		this.statusBit = bit;
 	}
 
+	@Override
+	public void contact(GameObjectBitSet bit) {
+		contactBit = bit;
+	}
 }

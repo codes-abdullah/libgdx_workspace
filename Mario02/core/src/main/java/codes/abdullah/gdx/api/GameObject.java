@@ -1,10 +1,11 @@
 package codes.abdullah.gdx.api;
 
-public interface GameObject  extends GameRender,GameDrawing, GameDispose{
+public interface GameObject  extends GameView{
 	void destroy();
 
 	boolean isDestroyed();
 
 	GameObjectPhysics getPhysics();
 
+	
 }

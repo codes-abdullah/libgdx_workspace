@@ -36,7 +36,7 @@ public class MarioGameTransformationInputProcessor implements GameInputProcessor
 		GameObjectBit b = map.get(keycode);
 		GameObjectBit r = reversed.get(keycode);
 		bit = bit.or(b).not(r);
-//		System.out.println("d: "+bit);
+		System.out.println("d: "+bit);
 		return true;
 	}
 
@@ -46,7 +46,7 @@ public class MarioGameTransformationInputProcessor implements GameInputProcessor
 			return false;
 		GameObjectBit b = map.get(keycode);
 		bit = bit.not(b);
-//		System.out.println("^: "+bit);
+		System.out.println("^: "+bit);
 		return true;
 	}
 

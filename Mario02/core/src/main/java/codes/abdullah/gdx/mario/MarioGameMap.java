@@ -7,6 +7,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.Batch;
@@ -30,6 +31,8 @@ import com.badlogic.gdx.utils.viewport.Viewport;
 
 import codes.abdullah.gdx.api.GameCamera;
 import codes.abdullah.gdx.api.GameCharacter;
+import codes.abdullah.gdx.api.GameCharacterPhysics;
+import codes.abdullah.gdx.api.GameHud;
 import codes.abdullah.gdx.api.GameMap;
 import codes.abdullah.gdx.api.GameMapTile;
 import codes.abdullah.gdx.api.GameScreen;
@@ -45,7 +48,6 @@ public class MarioGameMap implements GameMap {
 	private GameCharacter player;
 	private List<GameCharacter> enemies;
 
-	@SuppressWarnings("unchecked")
 	public MarioGameMap(GameWorld world, String map_path) {
 		this.world = world;
 		GameScreen screen = world.getScreen();
@@ -57,16 +59,7 @@ public class MarioGameMap implements GameMap {
 		int mapHeight = tiledMap.getProperties().get("height", Integer.class)
 				* tiledMap.getProperties().get("tileheight", Integer.class);
 		this.bounds = new Rectangle(0, 0, screen.ppm(mapWidth), screen.ppm(mapHeight));
-		loaded = new HashMap<>();
-		// =============
-		Class<GameMapTile>[] tiles = new Class[] { MarioGameMapTileGround.class,
-				MarioGameMapTilePipe.class, MarioGameMapTileCoin.class,
-				MarioGameMapTileBrick.class 
-		};
-		for (Class<GameMapTile> cls : tiles) {
-			loaded.put(cls, loadTilesByClass(this, cls));
-		}
-		// =============
+		
 		enemies = new ArrayList<GameCharacter>();
 		player = new Mario(this);
 	}
@@ -212,6 +205,50 @@ public class MarioGameMap implements GameMap {
 	public static boolean isObjectLayer(MapLayer ml) {
 		return !(ml instanceof TiledMapTileLayer) && !(ml instanceof TiledMapImageLayer)
 				&& !(ml instanceof MapGroupLayer);
+	}
+	
+	
+	@SuppressWarnings("unchecked")
+	@Override
+	public void show() {
+		loaded = new HashMap<>();
+		// =============
+		Class<GameMapTile>[] tiles = new Class[] { MarioGameMapTileGround.class,
+				MarioGameMapTilePipe.class, MarioGameMapTileCoin.class,
+				MarioGameMapTileBrick.class 
+		};
+		for (Class<GameMapTile> cls : tiles) {
+			List<GameMapTile> tilesList = loadTilesByClass(this, cls);
+			loaded.put(cls, tilesList);
+			
+			for (GameMapTile tile : tilesList) {
+				tile.show();
+			}
+		}
+		// =============
+		player.show();
+		
+		GameCharacterPhysics physics = player.getPhysics();
+		Supplier<String> transformationBitSupplier = () -> "tra: " + physics.getTransformationBit();
+		Supplier<String> statusBitSupplier = () -> "sta: " + physics.getStatusBit();
+		Supplier<String> contactBitSupplier = () -> "con: " + physics.getContactBit();
+
+		GameHud debugHud = world.getScreen().getGameHudDebug();
+		debugHud.add("tra", transformationBitSupplier);
+		debugHud.add("sta", statusBitSupplier);	
+		debugHud.add("con", contactBitSupplier);	
+	}
+
+	@Override
+	public void hide() {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void resume() {
+		// TODO Auto-generated method stub
+		
 	}
 
 }

@@ -174,6 +174,6 @@ public class MarioGameObjectContactBitSet implements GameObjectBitSet {
 
 	@Override
 	public String toString() {
-		return GameObjectBitSet.toBinary16(bits) + "\t" + GameObjectBitSet.translate(bits, getRepository());
+		return GameObjectBitSet.toBinary16(bits) + " - " + GameObjectBitSet.translate(bits, getRepository());
 	}
 }

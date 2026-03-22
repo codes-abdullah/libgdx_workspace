@@ -35,7 +35,7 @@ public class MarioScreenWorld01 implements GameScreen {
 	private Properties resources;
 	private float ppm;
 
-	private GameHud hud, debugHud;
+	private GameHud hud, hudDebug;
 	private InputMultiplexer inputMultiplexer;
 
 	public MarioScreenWorld01(SpriteBatch batch, AssetManager assetManager, TextureAtlas atlas, Properties resources) {
@@ -57,7 +57,7 @@ public class MarioScreenWorld01 implements GameScreen {
 		this.world = new MarioGameWorld(this);
 
 		this.hud = new MarioGameHud(this);
-		this.debugHud = new MarioGameHudDebug(this);
+		this.hudDebug = new MarioGameHudDebug(this);
 	}
 
 	@Override
@@ -71,7 +71,7 @@ public class MarioScreenWorld01 implements GameScreen {
 		camera.render(delta);
 		// ================
 //		hud.render(delta);
-		debugHud.render(delta);
+		hudDebug.render(delta);
 		// ================
 		draw(batch);
 		// ================
@@ -87,7 +87,7 @@ public class MarioScreenWorld01 implements GameScreen {
 //		batch.end();
 		// ============
 //		hud.draw(batch);
-		debugHud.draw(batch);
+		hudDebug.draw(batch);
 	}
 
 	@Override
@@ -115,7 +115,9 @@ public class MarioScreenWorld01 implements GameScreen {
 
 	@Override
 	public void show() {
-
+		world.show();
+		hud.show();
+		hudDebug.show();
 	}
 
 	@Override
@@ -176,7 +178,7 @@ public class MarioScreenWorld01 implements GameScreen {
 	
 	@Override
 	public GameHud getGameHudDebug() {
-		return debugHud;
+		return hudDebug;
 	}
 
 	@Override
